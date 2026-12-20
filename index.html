@@ -10,13 +10,10 @@
     :root { color-scheme: light; --ink: #203e40; --muted: #687977; --line: #dce4de; }
     * { box-sizing: border-box; }
     body { margin: 0; background: #f7f7f0; color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; line-height: 1.8; }
-    .wrap { width: min(1040px, 100%); margin: auto; padding: 76px 32px 32px; }
-    header { display: flex; align-items: center; gap: 30px; padding-bottom: 44px; border-bottom: 1px solid var(--line); }
-    .family-icon { flex: none; width: 130px; height: 130px; object-fit: contain; }
-    .eyebrow { margin: 0 0 10px; font-size: 11px; letter-spacing: .2em; font-weight: 700; color: #79847a; }
+    .wrap { width: min(1040px, 100%); margin: auto; padding: 0 32px 32px; }
     h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(29px, 4.3vw, 46px); font-weight: 400; line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; }
     .intro { margin: 16px 0 0; color: var(--muted); font-size: 14px; }
-    .section-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 35px 0 18px; }
+    .section-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 18px; }
     .section-heading h2 { margin: 0; font-size: 16px; font-weight: 600; }
     .section-heading span { color: var(--muted); font-size: 12px; }
     .contents { display: grid; gap: 16px; }
@@ -34,10 +31,7 @@
     .arrow { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; font-size: 18px; margin-top: 8px; }
     footer { margin-top: 34px; padding-top: 20px; border-top: 1px solid var(--line); color: #85908a; font-size: 11px; letter-spacing: .04em; }
     @media (max-width: 600px) {
-      .wrap { padding: 36px 20px 24px; }
-      header { gap: 16px; padding-bottom: 30px; align-items: flex-start; }
-      .family-icon { width: 72px; height: 72px; }
-      .eyebrow { font-size: 9px; margin-bottom: 8px; }
+      .wrap { padding: 0 20px 24px; }
       .intro { font-size: 12px; margin-top: 12px; }
       .card { grid-template-columns: 38px 1fr; gap: 14px; padding: 22px 18px; }
       .number { width: 38px; height: 42px; font-size: 20px; border-radius: 10px; }
@@ -46,17 +40,9 @@
     }
     @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
   </style>
-</head>
-<body>
+<script src="assets/family-header.js" defer></script><link rel="stylesheet" href="assets/family-theme.css"></head>
+<body class="family-page home-page"><family-header data-updated="2026-12-20T19:55+09:00" data-updated-label="2026/12/20 19:55 JST"></family-header>
   <div class="wrap">
-    <header>
-      <img class="family-icon" src="kamura-family-icon.png" alt="直樹と智陽子の家族アイコン" width="130" height="130">
-      <div>
-        <p class="eyebrow">OUR FAMILY NOTEBOOK</p>
-        <h1>Chiyoko Baby Delivery Journey</h1>
-        <p class="intro">赤ちゃんを迎えるまでの記録と、これからの準備。</p>
-      </div>
-    </header>
     <main>
       <div class="section-heading"><h2 id="contents-heading">目次</h2><span>3 pages</span></div>
       <nav class="contents" aria-labelledby="contents-heading">
@@ -64,19 +50,27 @@
           <span class="number" aria-hidden="true">01</span>
           <div>
             <span class="category">MEMORIES / 健診の記録</span>
-            <h3>動画一覧｜時系列</h3>
-            <p class="summary">8月12日から12月10日まで、全7日分の動画を日付順に。各動画のベストショット10枚や、補正前・補正後の動画の同期再生を楽しめます。</p>
-            <div class="tags"><span class="tag">日付別の動画</span><span class="tag">ベストショット</span><span class="tag">同期再生</span></div>
+            <h3>これまでの検診の振り返り</h3>
+            <p class="summary">8月12日から今までの検診: 嘉村産婦人科</p>
+            <div class="tags">
+<span class="tag">日付別</span>
+<span class="tag">エコー&スマフォ動画</span>
+<span class="tag">同期再生</span>
+<span class="tag">カムラ産婦人科</span></div>
           </div>
           <span class="arrow" aria-hidden="true">↗</span>
         </a>
+
         <a class="card" href="babyName/index.html">
           <span class="number" aria-hidden="true">02</span>
           <div>
             <span class="category">NAMING / 名前を考える</span>
-            <h3>名づけの手帖 — 音と画数から探す</h3>
-            <p class="summary">読みや画数から漢字を探し、苗字と組み合わせて名前の五格を確認。気になる名前を候補として保存し、一覧で比較できます。</p>
-            <div class="tags"><span class="tag">漢字検索</span><span class="tag">画数・五格</span><span class="tag">候補の保存・比較</span></div>
+            <h3>名づけの手帖 - 名前どうしようかな</h3>
+            <p class="summary">苗字と組み合わせて名前の五格を確認</p>
+            <div class="tags">
+<span class="tag">漢字検索</span>
+<span class="tag">画数・五格</span>
+<span class="tag">候補の保存・比較</span></div>
           </div>
           <span class="arrow" aria-hidden="true">↗</span>
         </a>
@@ -84,15 +78,18 @@
           <span class="number" aria-hidden="true">03</span>
           <div>
             <span class="category">PREPARATION / 出産の準備</span>
-            <h3>出産前後の行動計画 Version 3｜直樹・智陽子</h3>
-            <p class="summary">出産前の準備から、陣痛・入院・分娩、退院後までの流れを整理。家族それぞれの役割、連絡・来院方法、持参する荷物、To-Doを確認できます。</p>
-            <div class="tags"><span class="tag">行動スケジュール</span><span class="tag">連絡・持ち物</span><span class="tag">To-Do・メモ</span></div>
+            <h3>出産前後の行動スケジュール - 当日困ったらこれを確認</h3>
+            <p class="summary">出産前の準備から、陣痛・入院・分娩、退院後までのスケジュール</p>
+            <div class="tags">
+<span class="tag">行動スケジュール</span>
+<span class="tag">連絡・持ち物</span>
+<span class="tag">To-Do・メモ</span></div>
           </div>
           <span class="arrow" aria-hidden="true">↗</span>
         </a>
       </nav>
     </main>
-    <footer>Chiyoko Baby Delivery Journey · 家族の記録と準備のノート</footer>
+    <!--<footer>Chiyoko Baby Delivery Journey · 家族の記録と準備のノート</footer>-->
   </div>
 </body>
 </html>
