@@ -19,7 +19,7 @@ body.family-page{margin:0;background:#f2f5f3;color:var(--ink);font-family:-apple
 .family-page thead th{background:#eaf1ee;color:#365553}
 .family-page footer{color:var(--muted)}
 /* Home contents retain their compact layout. */
-.home-page .wrap{padding-top:0}
+.home-page .wrap{padding-top:16px}
 .home-page .section-heading{margin-top:0}
 .home-page .section-heading h2{font-size:20px}
 .home-page .card{background:#fff;border-color:var(--line);border-radius:12px;color:var(--ink)}

@@ -1,7 +1,7 @@
 (() => {
   const base = new URL('../', document.currentScript.src);
   const pages = [
-    ['index.html', '目次'],
+    ['index.html', 'メニューに戻る'],
     ['babyInspection/index.html', '健診の記録'],
     ['babyName/index.html', '名づけ'],
     ['babyDeliverySchedule/index.html', '出産準備'],
