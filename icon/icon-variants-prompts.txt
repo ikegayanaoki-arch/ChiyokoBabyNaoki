@@ -1,0 +1,8 @@
+Created with the built-in image_gen tool. Original photo and icon were preserved.
+
+Shared prompt:
+Use case: identity-preserve. Edit the existing couple avatar (image 1), using image 2, the actual photograph, as the authoritative reference for both people's facial identity. Preserve the circular dark teal background, gold architectural emblem at top, couple arrangement, navy shirt, brown outfit, pink mask, raised hand, white watch, and necklace. No lettering. Match actual face geometry, ages, proportions, hairline, eyebrow shapes and narrower natural eyes of the photo, not generic beautified faces. Man has longer oval face, higher forehead, natural slightly downturned closed mouth (not smile), subtle under-eye folds and short chin beard. Woman has photo-faithful narrower smiling eyes, natural forehead and hair, keep mask covering nose and mouth. Keep head sizes and faces recognizable from photograph; avoid enlarging eyes or making younger. Single square finished icon, no collage. Outside the circular icon must be transparent.
+
+v2-faithful: Retain original polished illustrated avatar rendering, clean edges and gentle painted shading; chiefly change facial likeness to follow photograph.
+v3-realistic: Prioritize faithful portrait likeness, semi-realistic painted faces, photo-accurate facial contours and asymmetries, natural skin detail and actual expressions. Hair closer to photograph; illustrated clothing and emblem.
+v4-soft: Soft hand-painted editorial illustration, simplified clean shapes, restrained warm shading, true facial silhouette, narrow eye shape, eyebrows and unsmiling closed mouth from photo. Minimal fine texture for small avatar readability.

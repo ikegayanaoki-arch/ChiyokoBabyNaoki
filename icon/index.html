@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>アイコン比較一覧</title>
+  <style>
+    :root { color-scheme: light; font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; color: #183b3d; background: #f4f6f3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1600px; margin: auto; padding: 48px 28px; }
+    header { margin-bottom: 30px; }
+    h1 { margin: 0 0 12px; font-size: clamp(24px, 3vw, 36px); letter-spacing: .04em; }
+    header p { color: #627274; line-height: 1.8; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+    article { background: white; border: 1px solid #dce4df; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 24px #193e3510; }
+    .preview { display: block; padding: 16px; background-color: #edf0ed; background-image: linear-gradient(45deg,#fff 25%,transparent 25%),linear-gradient(-45deg,#fff 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#fff 75%),linear-gradient(-45deg,transparent 75%,#fff 75%); background-size: 20px 20px; background-position: 0 0,0 10px,10px -10px,-10px 0; }
+    .preview img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; transition: transform .2s; }
+    .preview:hover img { transform: scale(1.025); }
+    .info { padding: 22px; }
+    .tag { display: inline-block; padding: 4px 10px; border-radius: 20px; background: #e8f1ed; color: #3f6257; font-size: 12px; font-weight: 600; }
+    h2 { margin: 12px 0 8px; font-size: 20px; }
+    .info p { margin: 0; min-height: 3.6em; color: #627274; font-size: 14px; line-height: 1.8; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .actions a { color: #245c51; font-size: 13px; text-underline-offset: 4px; }
+    a:focus-visible { outline: 3px solid #ca9a39; outline-offset: 4px; }
+    footer { color: #73817c; margin-top: 24px; font-size: 13px; line-height: 1.8; }
+    @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 540px) { main { padding: 28px 16px; } .grid { grid-template-columns: 1fr; } .info p { min-height: 0; } }
+    @media (prefers-reduced-motion: reduce) { .preview img { transition: none; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>アイコン比較一覧</h1>
+      <p>オリジナルと、写真の顔立ちに近づけた3つのバージョン。<br>画像をクリックすると原寸のPNGを開きます。</p>
+    </header>
+    <section class="grid" aria-label="4種類のアイコン">
+      <article>
+        <a class="preview" href="kamura-family-icon.png" target="_blank" rel="noopener"><img src="kamura-family-icon.png" alt="オリジナルの二人のアイコン"></a>
+        <div class="info"><span class="tag">Original</span><h2>オリジナル</h2><p>最初のバージョン。比較の基準となる、元のイラストです。</p><div class="actions"><a href="kamura-family-icon.png" target="_blank" rel="noopener">原寸で見る ↗</a><a href="kamura-family-icon.png" download>PNGを保存</a></div></div>
+      </article>
+      <article>
+        <a class="preview" href="kamura-family-icon-v2-faithful.png" target="_blank" rel="noopener"><img src="kamura-family-icon-v2-faithful.png" alt="v2 元の画風を保ち、顔を写真に近づけたアイコン"></a>
+        <div class="info"><span class="tag">Version 2</span><h2>元の画風に近く</h2><p>元の雰囲気を保ちながら、目元・輪郭・口元を写真に近づけた案。</p><div class="actions"><a href="kamura-family-icon-v2-faithful.png" target="_blank" rel="noopener">原寸で見る ↗</a><a href="kamura-family-icon-v2-faithful.png" download>PNGを保存</a></div></div>
+      </article>
+      <article>
+        <a class="preview" href="kamura-family-icon-v3-realistic.png" target="_blank" rel="noopener"><img src="kamura-family-icon-v3-realistic.png" alt="v3 写真の特徴を重視した写実寄りのアイコン"></a>
+        <div class="info"><span class="tag">Version 3</span><h2>写実寄り</h2><p>肌や髪の質感も描き込み、写真の顔立ちや表情を重視した案。</p><div class="actions"><a href="kamura-family-icon-v3-realistic.png" target="_blank" rel="noopener">原寸で見る ↗</a><a href="kamura-family-icon-v3-realistic.png" download>PNGを保存</a></div></div>
+      </article>
+      <article>
+        <a class="preview" href="kamura-family-icon-v4-soft.png" target="_blank" rel="noopener"><img src="kamura-family-icon-v4-soft.png" alt="v4 柔らかい線と陰影で描いたイラスト調のアイコン"></a>
+        <div class="info"><span class="tag">Version 4</span><h2>柔らかいイラスト</h2><p>顔の特徴を保ちながら、線と陰影を柔らかくまとめた案。</p><div class="actions"><a href="kamura-family-icon-v4-soft.png" target="_blank" rel="noopener">原寸で見る ↗</a><a href="kamura-family-icon-v4-soft.png" download>PNGを保存</a></div></div>
+      </article>
+    </section>
+    <footer>市松模様は透明部分を示しています。元の写真・オリジナルのアイコンは変更していません。</footer>
+  </main>
+</body>
+</html>
