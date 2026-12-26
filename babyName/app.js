@@ -302,3 +302,14 @@ new MutationObserver(scheduleResultFit).observe($('result'),{childList:true,subt
 if(document.fonts)document.fonts.ready.then(scheduleResultFit);
 window.addEventListener('resize',scheduleResultFit);
 scheduleResultFit();
+
+function applyGokakuDescriptions(){
+  $('name-panel').classList.toggle('hide-gokaku-descriptions',!$('show-gokaku-descriptions').checked);
+  scheduleResultFit();
+}
+$('show-gokaku-descriptions').checked=read('show-gokaku-descriptions',true)!==false;
+$('show-gokaku-descriptions').onchange=()=>{
+  applyGokakuDescriptions();
+  save('show-gokaku-descriptions',$('show-gokaku-descriptions').checked);
+};
+applyGokakuDescriptions();
