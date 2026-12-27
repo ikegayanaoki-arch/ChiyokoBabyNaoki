@@ -17,13 +17,13 @@ class NamingSheet {
     if(!this.token||Date.now()>=this.expires)throw Error('Googleに再接続してください。');
     let response;
     try {response=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${this.id}/values/${encodeURIComponent(range)}${method==='POST'?':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS':''}`,{method,headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})})}catch{throw Error('通信できませんでした。更新して保存結果を確認してください。')}
-    if(!response.ok){if(response.status===401){this.token='';throw Error('Googleに再接続してください。')}throw Error(response.status===403?'シートの編集権限とGoogle Sheets APIの有効化を確認してください。':response.status===404?'スプレッドシートIDを確認してください。':'シート名「名前候補」と見出し、Googleの設定を確認してください。')}
+    if(!response.ok){if(response.status===401){this.token='';throw Error('Googleに再接続してください。')}throw Error(response.status===403?'シートの編集権限とGoogle Sheets APIの有効化を確認してください。':response.status===404?'スプレッドシートIDを確認してください。':'シート名「nameList」と見出し、Googleの設定を確認してください。')}
     return response.json();
   }
   async load() {
-    const {values=[]}=await this.request("'名前候補'!A:H");
+    const {values=[]}=await this.request("'nameList'!A:H");
     const header=['id','surname','name','surnameReading','readings','deleted','updatedAt','version'];
-    if(!header.every((v,i)=>values[0]?.[i]===v))throw Error('シート「名前候補」の1行目に、手順書の見出しを設定してください。');
+    if(!header.every((v,i)=>values[0]?.[i]===v))throw Error('シート「nameList」の1行目に、手順書の見出しを設定してください。');
     const records=new Map();
     for(const row of values.slice(1)){
       if(!row[0])continue;
@@ -36,6 +36,6 @@ class NamingSheet {
   async append(candidates) {
     if(!candidates.length)return;
     const values=candidates.map(v=>[v.id,v.surname,v.name,v.surnameReading||'',JSON.stringify(v.readings||[v.reading||'']),String(Boolean(v.deleted)),new Date().toISOString(),'1']);
-    await this.request("'名前候補'!A:H",'POST',{values});
+    await this.request("'nameList'!A:H",'POST',{values});
   }
 }
