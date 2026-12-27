@@ -226,3 +226,14 @@ footer{padding:12px 16px}
 #name-notes{resize:vertical}
 
 #saved-gokaku .candidate-meaning{white-space:pre-wrap;overflow-wrap:anywhere;min-width:140px;max-width:320px}
+
+.user-panel h2{margin-top:0}
+.user-controls{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.user-controls label{flex:0 1 280px;margin:0}
+.user-controls button{flex-shrink:0}
+#user-connection-status{align-self:center;font-size:.85rem;color:#62736e}
+#user-panel #sharing-status{font-size:.85rem;margin:10px 0 0}
+
+.proposer-badge{display:inline-block;min-width:2.5em;padding:4px 10px;text-align:center;border:2px solid #a8b3ae;border-radius:8px;font-weight:bold;background:#f4f6f5;color:#52635c}
+.proposer-badge[data-user="N"]{color:#24568a;border-color:#6b9bcb;background:#edf5ff}
+.proposer-badge[data-user="C"]{color:#a03b48;border-color:#cf7f8b;background:#fff0f2}

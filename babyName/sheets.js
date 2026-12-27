@@ -26,7 +26,7 @@ class NamingSheet {
     return response.json();
   }
   async load() {
-    const {values=[]}=await this.request("'nameList'!A:I");
+    const {values=[]}=await this.request("'nameList'!A:J");
     const header=['id','surname','name','surnameReading','readings','deleted','updatedAt','version'];
     if(!header.every((v,i)=>values[0]?.[i]===v))throw Error('シート「nameList」の1行目に、手順書の見出しを設定してください。');
     const records=new Map();
@@ -35,7 +35,7 @@ class NamingSheet {
       const deleted=String(row[5]??'').trim().toLowerCase();
       if(String(row[7]).trim()!=='1'||!row[1]||!row[2]||!['true','false'].includes(deleted))throw Error('シートのデータ形式が一致しません。手順書を確認してください。');
       let readings;try{readings=JSON.parse(row[4]||'[]');if(!Array.isArray(readings)||!readings.every(v=>typeof v==='string'))throw Error()}catch{throw Error('シートの読みデータが不正です。')}
-      records.set(row[0],{id:row[0],surname:row[1],name:row[2],surnameReading:row[3]||'',readings,reading:readings.join('・'),notes:row[8]||'',deleted:deleted==='true'});
+      records.set(row[0],{id:row[0],surname:row[1],name:row[2],surnameReading:row[3]||'',readings,reading:readings.join('・'),notes:row[8]||'',proposedBy:['N','C'].includes(row[9])?row[9]:'',deleted:deleted==='true'});
     }
     return [...records.values()].filter(v=>!v.deleted);
   }
@@ -58,7 +58,7 @@ class NamingSheet {
   }
   async append(candidates) {
     if(!candidates.length)return;
-    const values=candidates.map(v=>[v.id,v.surname,v.name,v.surnameReading||'',JSON.stringify(v.readings||[v.reading||'']),String(Boolean(v.deleted)),new Date().toISOString(),'1',v.notes||'']);
-    await this.request("'nameList'!A:I",'POST',{values});
+    const values=candidates.map(v=>[v.id,v.surname,v.name,v.surnameReading||'',JSON.stringify(v.readings||[v.reading||'']),String(Boolean(v.deleted)),new Date().toISOString(),'1',v.notes||'',v.proposedBy||'']);
+    await this.request("'nameList'!A:J",'POST',{values});
   }
 }

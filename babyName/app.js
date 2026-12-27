@@ -7,6 +7,10 @@ const normalize = s => s.normalize('NFC').replace(/[ァ-ヶ]/g,c=>String.fromCha
 const clean = s => s.replace(/[\s　]/gu,'');
 function read(key,fallback){try{return JSON.parse(localStorage.getItem('naming-'+key))??fallback}catch{return fallback}}
 function save(key,value){try{localStorage.setItem('naming-'+key,JSON.stringify(value));return true}catch{$('error').textContent='ブラウザの保存領域を使えません。保存は反映されません。';return false}}
+function selectedUser(){return $('user-name').value==='C'?'C':'N'}
+const savedUserName=read('user-name','N');
+$('user-name').value=['N','C'].includes(savedUserName)?savedUserName:'N';
+$('user-name').onchange=()=>{save('user-name',selectedUser());renderBookmarks()};
 const imageFortunes = Object.fromEntries(FORTUNE_DATABASE.records.map(r=>[r.strokes,r]));
 const imageSource = FORTUNE_DATABASE.source.file + '「' + FORTUNE_DATABASE.source.heading + '」';
 const savedFortuneTable = read('fortune-table-v2', null);
@@ -80,7 +84,7 @@ function syncMissingCharacters(){
     $('custom-char').value=missing[0];$('custom-strokes').value='';$('custom-readings').value='';$('custom-status').textContent='';
   }
 }
-function current(){const surname=clean($('surname').value),name=clean($('given').value);if(!surname||!name)throw Error('苗字と名前を入力してください。');const dict=dictionary(),missing=[...new Set([...surname,...name].filter(c=>!dict[c]))];if(missing.length)throw Error(`画数が未登録の文字：${missing.join('・')}。「名前を組み立てる」パネル下部で確認済みの画数を登録してください。`);const s=[...surname].map(c=>dict[c].strokes),n=[...name].map(c=>dict[c].strokes);return {surname,surnameReading:$('surname-reading').value.trim(),name,reading:$('name-reading').value.trim(),notes:$('name-notes').value.trim(),s,n,values:calculateGokaku(s,n)}}
+function current(){const surname=clean($('surname').value),name=clean($('given').value);if(!surname||!name)throw Error('苗字と名前を入力してください。');const dict=dictionary(),missing=[...new Set([...surname,...name].filter(c=>!dict[c]))];if(missing.length)throw Error(`画数が未登録の文字：${missing.join('・')}。「名前を組み立てる」パネル下部で確認済みの画数を登録してください。`);const s=[...surname].map(c=>dict[c].strokes),n=[...name].map(c=>dict[c].strokes);return {surname,surnameReading:$('surname-reading').value.trim(),name,reading:$('name-reading').value.trim(),notes:$('name-notes').value.trim(),proposedBy:selectedUser(),s,n,values:calculateGokaku(s,n)}}
 function render(){syncMissingCharacters();try{const v=current();$('error').textContent='';const root=element('div',undefined,'result-content');$('result').replaceChildren(root);root.append(element('div',v.surname+' '+v.name,'fullname'),element('p',v.reading));const tiles=element('dl',undefined,'tiles');tiles.setAttribute('aria-label','五格の一覧');const fs=v.s.length===1?1:0,fn=v.n.length===1?1:0;const sums={天格:v.s.join(' + ')+(fs?' + 1（仮数）':''),人格:`${v.s.at(-1)} + ${v.n[0]}`,地格:v.n.join(' + ')+(fn?' + 1（仮数）':''),外格:`${v.values.総格} − ${v.values.人格}`+((fs+fn)?` + ${fs+fn}（仮数）`:''),総格:[...v.s,...v.n].join(' + ')};for(const label of GOKAKU_ORDER){const num=v.values[label];const tile=element('div',undefined,'tile');const detail=element('dd',undefined,'grid-detail'),count=element('div',undefined,'grid-count');count.append(element('b',String(num)),element('span','画'));detail.append(count,fortuneView(num),element('small','計算：'+sums[label]));tile.append(element('dt',label),detail);tiles.append(tile)}root.append(tiles,element('p',[...v.surname].map((c,i)=>`${c} ${v.s[i]}画`).join(' ／ ')+' ｜ '+[...v.name].map((c,i)=>`${c} ${v.n[i]}画`).join(' ／ '),'breakdown'));return v}catch(e){$('error').textContent=e.message;showGokakuGuide();return null}}
 function candidateReadings(candidate){
   const values=candidate.readings||[candidate.reading||''];
@@ -89,8 +93,9 @@ function candidateReadings(candidate){
 function renderBookmarks(){
   renderSavedGokaku();$('export-bookmarks').disabled=bookmarks.length===0;
   const root=$('bookmarks');root.replaceChildren();
-  if(!bookmarks.length){root.append(element('p','気になる名前を保存して比較できます。','hint'));return}
+  if(!bookmarks.some(v=>v.proposedBy===selectedUser()))return;
   bookmarks.forEach((v,i)=>{
+    if(v.proposedBy!==selectedUser())return;
     const row=element('div',undefined,'saved'),info=element('div',undefined,'saved-info');
     info.append(element('strong',v.surname+' '+v.name),element('p',[v.surnameReading,candidateReadings(v).join('・')].filter(Boolean).join(' ')));
     if(v.notes)info.append(element('p',v.notes,'candidate-notes'));
@@ -116,15 +121,17 @@ function renderBookmarks(){
 }
 function renderSavedGokaku(){
   const root=$('saved-gokaku');root.replaceChildren();
-  if(!bookmarks.length){root.append(element('p','名前候補を保存すると、ここで五格を比較できます。','hint'));return}
+  if(!bookmarks.length)return;
   const table=element('table'),head=element('thead'),header=element('tr');
-  for(const title of ['名前','意味・思い',...GOKAKU_ORDER]){const cell=element('th',title);cell.scope='col';header.append(cell)}
+  for(const title of ['名前','意味','提案者',...GOKAKU_ORDER]){const cell=element('th',title);cell.scope='col';header.append(cell)}
   head.append(header);table.append(head);
   const body=element('tbody'),dict=dictionary();
   for(const candidate of bookmarks){
     const row=element('tr'),name=element('th');name.scope='row';
     name.append(element('strong',candidate.surname+' '+candidate.name),element('small',[candidate.surnameReading,candidateReadings(candidate).join('・')].filter(Boolean).join(' ')));
-    row.append(name,element('td',candidate.notes||'','candidate-meaning'));
+    const proposer=element('td'),badge=element('span',candidate.proposedBy||'未設定','proposer-badge');
+    if(['N','C'].includes(candidate.proposedBy))badge.dataset.user=candidate.proposedBy;
+    proposer.append(badge);row.append(name,element('td',candidate.notes||'','candidate-meaning'),proposer);
     const missing=[...new Set([...candidate.surname,...candidate.name].filter(c=>!dict[c]))];
     if(missing.length){const cell=element('td','画数が未登録：'+missing.join('・'));cell.colSpan=GOKAKU_ORDER.length;row.append(cell)}
     else{
@@ -149,7 +156,7 @@ function bookmarksCsv(rows){
     if(/^[\s\uFEFF]*[=+@-]/u.test(text))text="'"+text;
     return '"'+text.replace(/"/g,'""')+'"';
   };
-  return '\uFEFF'+[['苗字','名前','苗字の読み','名前の読み','意味・思い'],...rows.map(v=>[v.surname,v.name,v.surnameReading,candidateReadings(v).join('・'),v.notes||''])].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
+  return '\uFEFF'+[['苗字','名前','苗字の読み','名前の読み','意味・思い','提案者'],...rows.map(v=>[v.surname,v.name,v.surnameReading,candidateReadings(v).join('・'),v.notes||'',v.proposedBy||''])].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
 }
 $('export-bookmarks').onclick=()=>{
   if(!bookmarks.length)return;
@@ -233,7 +240,7 @@ syncFortuneEditor();
 $('surname-form').onsubmit=e=>{e.preventDefault();const val=clean($('surname').value);if(!val)return;$('surname').value=val;const reading=$('surname-reading').value.trim();$('surname-reading').value=reading;const surnameSaved=save('surname',val),readingSaved=save('surname-reading',reading);if(surnameSaved&&readingSaved)$('saved-status').textContent='苗字「'+val+'」'+(reading?'（'+reading+'）':'')+'を保存しました。';refreshCombinations();if($('given').value)render()};
 $('surname-reading').oninput=()=>{$('saved-status').textContent='保存ボタンで苗字と読み仮名を登録してください。'};
 $('search-form').onsubmit=e=>{e.preventDefault();search()};$('calculate').onclick=render;$('given').oninput=()=>{selectedNameCharacters=[...clean($('given').value)];search();if($('given').value)render();else{showGokakuGuide();$('error').textContent=''}};$('surname').oninput=()=>{$('saved-status').textContent='保存ボタンで苗字を登録してください。';refreshCombinations();if($('given').value)render()};$('name-reading').oninput=()=>{if($('given').value)render()};$('clear').onclick=()=>{selectedNameCharacters=[];search();$('given').value='';$('name-reading').value='';$('name-notes').value='';showGokakuGuide();$('error').textContent=''};
-$('bookmark').onclick=async()=>{const v=render();if(!v)return;try{if(sharedMode&&(!sharedSheet||Date.now()>=sharedSheet.expires))await connectSharing()}catch(e){$('error').textContent=e.message;return}if(bookmarks.some(b=>b.surname===v.surname&&b.name===v.name&&b.reading===v.reading&&(b.surnameReading||'')===v.surnameReading&&(b.notes||'')===v.notes))return;const candidate={id:crypto.randomUUID(),surname:v.surname,surnameReading:v.surnameReading,name:v.name,reading:v.reading,notes:v.notes,readings:candidateReadings(v)};try{await persistCandidate(candidate,[...bookmarks,candidate])}catch(e){$('error').textContent=e.message}};
+$('bookmark').onclick=async()=>{const v=render();if(!v)return;try{if(sharedMode&&(!sharedSheet||Date.now()>=sharedSheet.expires))await connectSharing()}catch(e){$('error').textContent=e.message;return}if(bookmarks.some(b=>b.surname===v.surname&&b.name===v.name&&b.reading===v.reading&&(b.surnameReading||'')===v.surnameReading&&(b.notes||'')===v.notes&&b.proposedBy===v.proposedBy))return;const candidate={id:crypto.randomUUID(),surname:v.surname,surnameReading:v.surnameReading,name:v.name,reading:v.reading,notes:v.notes,proposedBy:v.proposedBy,readings:candidateReadings(v)};try{await persistCandidate(candidate,[...bookmarks,candidate])}catch(e){$('error').textContent=e.message}};
 $('save-table').onclick=()=>{
   const next={};
   for(const line of $('fortune-table').value.split('\n').filter(x=>x.trim())){
@@ -324,6 +331,8 @@ $('show-gokaku-descriptions').onchange=()=>{
 };
 applyGokakuDescriptions();
 
+
+
 // Shared candidates are kept separate from the original local collection.
 function normalizeSharingConfig(config){
   const clientId=String(config?.clientId||'').trim(),raw=String(config?.spreadsheetId||'').trim();
@@ -333,15 +342,13 @@ function normalizeSharingConfig(config){
 const defaultSharingConfig=normalizeSharingConfig(window.NAMING_SHARING_CONFIG);
 let sharingConfig=defaultSharingConfig||normalizeSharingConfig(read('sharing-config',null)), sharedSheet=null, sharingBusy=false;
 let sharedMode=Boolean(sharingConfig);
-$('google-client-id').value=sharingConfig?.clientId||'';
-$('spreadsheet-id').value=sharingConfig?.spreadsheetId||'';
 function sharedCacheKey(){return 'shared-cache-'+sharingConfig.spreadsheetId}
 function cacheSharedCandidates(){save(sharedCacheKey(),bookmarks)}
 if(sharedMode){sharedCharacters=read(sharedCacheKey()+'-characters',{});bookmarks=read(sharedCacheKey(),[]);refreshCharacterViews()}
 function sharingUI(message){
+  $('user-connection-status').textContent=sharingBusy?'通信中…':sharedSheet&&Date.now()<sharedSheet.expires?'Google接続済み':'Google未接続';
   if(message)$('sharing-status').textContent=message;
-  $('sharing-refresh').disabled=$('sharing-import').disabled=!sharedSheet||sharingBusy;
-  $('sharing-connect-main').disabled=$('sharing-connect').disabled=$('sharing-save').disabled=$('sharing-disconnect').disabled=$('sharing-local').disabled=sharingBusy;
+  $('sharing-connect-main').disabled=sharingBusy;
   $('bookmark').disabled=sharingBusy;
   for(const control of $('custom-form').elements)control.disabled=sharingBusy;
   for(const button of $('bookmarks').querySelectorAll('button'))button.disabled=sharingBusy||(sharedMode&&!sharedSheet);
@@ -349,7 +356,7 @@ function sharingUI(message){
 async function sharingTask(action){
   if(sharingBusy)throw Error('処理中です。完了をお待ちください。');
   sharingBusy=true;sharingUI('共有シートと通信中…');
-  try{await action();sharingUI('共有候補：'+bookmarks.length+'件。最終更新 '+new Date().toLocaleTimeString('ja-JP')+'。相手の変更は「共有候補を更新」で読み込めます。')}
+  try{await action();sharingUI('共有候補：'+bookmarks.length+'件。最終更新 '+new Date().toLocaleTimeString('ja-JP')+'。')}
   catch(e){sharingUI(e.message);throw e}
   finally{sharingBusy=false;sharingUI()}
 }
@@ -360,33 +367,10 @@ async function persistCandidate(candidate,next){
   }else{if(!save('bookmarks',next))throw Error('端末に保存できませんでした。');bookmarks=next;renderBookmarks()}
   sharingUI();
 }
-$('sharing-save').onclick=()=>{
-  const clientId=$('google-client-id').value.trim(),raw=$('spreadsheet-id').value.trim();
-  const spreadsheetId=raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/)?.[1]||raw;
-  if(!clientId.endsWith('.apps.googleusercontent.com')||!/^[a-zA-Z0-9_-]{20,}$/.test(spreadsheetId)){sharingUI('クライアントIDとスプレッドシートのURLまたはIDを確認してください。');return}
-  const config={clientId,spreadsheetId};if(!save('sharing-config',config))return;
-  sharingConfig=config;sharedMode=true;sharedSheet=null;bookmarks=[];renderBookmarks();sharingUI('設定を保存しました。「Googleに接続」を押してください。');
-};
 async function connectSharing(){
   if(!sharingConfig)throw Error('先に共有設定を保存してください。');
   const sheet=new NamingSheet(sharingConfig.clientId,sharingConfig.spreadsheetId);
   await sharingTask(async()=>{await sheet.authorize();const [rows,characters]=await Promise.all([sheet.load(),sheet.loadCharacters()]);sharedSheet=sheet;sharedMode=true;bookmarks=rows;sharedCharacters=characters;save(sharedCacheKey()+'-characters',characters);cacheSharedCandidates();refreshCharacterViews()});
 }
-$('sharing-connect').onclick=async()=>{try{await connectSharing()}catch(e){sharingUI(e.message)}};
-$('sharing-connect-main').onclick=()=>$('sharing-connect').click();
-$('sharing-refresh').onclick=async()=>{try{await sharingTask(async()=>{const [rows,characters]=await Promise.all([sharedSheet.load(),sharedSheet.loadCharacters()]);bookmarks=rows;sharedCharacters=characters;save(sharedCacheKey()+'-characters',characters);cacheSharedCandidates();refreshCharacterViews()})}catch{}};
-$('sharing-import').onclick=async()=>{
-  try{await sharingTask(async()=>{
-    const rows=await sharedSheet.load(),local=read('bookmarks',[]);
-    const characters=await sharedSheet.loadCharacters();
-    await sharedSheet.appendCharacters(Object.fromEntries(Object.entries(custom).filter(([c])=>!Object.hasOwn(characters,c))));
-    sharedCharacters=await sharedSheet.loadCharacters();save(sharedCacheKey()+'-characters',sharedCharacters);
-    const key=v=>JSON.stringify([v.surname,v.name,v.surnameReading||'',candidateReadings(v).sort(),v.notes||'']);
-    const seen=new Set(rows.map(key)),add=[];
-    for(const v of local){if(seen.has(key(v)))continue;seen.add(key(v));add.push({...v,id:'local-'+key(v),readings:candidateReadings(v)})}
-    await sharedSheet.append(add);bookmarks=await sharedSheet.load();cacheSharedCandidates();renderBookmarks();
-  })}catch{}
-};
-$('sharing-disconnect').onclick=()=>{sharedSheet=null;bookmarks=[];renderBookmarks();sharingUI('接続を終了しました。共有候補を見るにはGoogleに接続してください。')};
-$('sharing-local').onclick=()=>{sharedSheet=null;sharedMode=false;sharingConfig=null;sharedCharacters={};save('sharing-config',null);bookmarks=read('bookmarks',[]);renderBookmarks();sharingUI('端末内の候補を表示しています。')};
-sharingUI(sharedMode?'前回の共有候補を表示しています（最新とは限りません）。Googleに接続すると最新データを読み込みます。':'端末内の候補を表示しています。共有するには設定を開いてください。');
+$('sharing-connect-main').onclick=async()=>{try{await connectSharing()}catch(e){sharingUI(e.message)}};
+sharingUI();
