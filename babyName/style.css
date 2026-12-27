@@ -147,9 +147,11 @@ footer{padding:12px 16px}
 .reading-editor textarea{resize:vertical}
 .reading-editor .error:empty{display:none}
 
-#saved-gokaku tbody th>strong{font-family:var(--candidate-font);font-size:2.2rem;font-weight:normal;line-height:1.6}
+#saved-gokaku tbody th>strong{font-family:var(--candidate-font,inherit);font-size:2.2rem;font-weight:normal;line-height:1.6}
+/* 候補フォントの選択：再開用
 .candidate-font-control{margin:12px 0}
 .candidate-font-control select{max-width:240px}
+*/
 
 .impression-legend{display:flex;flex-wrap:wrap;gap:6px;font-size:.75rem;margin-top:10px}
 .impression-legend span{border:1px solid;border-radius:6px;padding:3px 8px}

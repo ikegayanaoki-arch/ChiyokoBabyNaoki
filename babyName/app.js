@@ -81,6 +81,7 @@ function syncMissingCharacters(){
 }
 function current(){const surname=clean($('surname').value),name=clean($('given').value);if(!surname||!name)throw Error('苗字と名前を入力してください。');const dict=dictionary(),missing=[...new Set([...surname,...name].filter(c=>!dict[c]))];if(missing.length)throw Error(`画数が未登録の文字：${missing.join('・')}。「名前を組み立てる」パネル下部で確認済みの画数を登録してください。`);const s=[...surname].map(c=>dict[c].strokes),n=[...name].map(c=>dict[c].strokes);return {surname,surnameReading:$('surname-reading').value.trim(),name,reading:$('name-reading').value.trim(),notes:$('name-notes').value.trim(),s,n,values:calculateGokaku(s,n)}}
 function render(){syncMissingCharacters();try{const v=current();$('error').textContent='';const root=element('div',undefined,'result-content');$('result').replaceChildren(root);root.append(element('div',v.surname+' '+v.name,'fullname'),element('p',v.reading));const tiles=element('dl',undefined,'tiles');tiles.setAttribute('aria-label','五格の一覧');const fs=v.s.length===1?1:0,fn=v.n.length===1?1:0;const sums={天格:v.s.join(' + ')+(fs?' + 1（仮数）':''),人格:`${v.s.at(-1)} + ${v.n[0]}`,地格:v.n.join(' + ')+(fn?' + 1（仮数）':''),外格:`${v.values.総格} − ${v.values.人格}`+((fs+fn)?` + ${fs+fn}（仮数）`:''),総格:[...v.s,...v.n].join(' + ')};for(const label of GOKAKU_ORDER){const num=v.values[label];const tile=element('div',undefined,'tile');const detail=element('dd',undefined,'grid-detail'),count=element('div',undefined,'grid-count');count.append(element('b',String(num)),element('span','画'));detail.append(count,fortuneView(num),element('small','計算：'+sums[label]));tile.append(element('dt',label),detail);tiles.append(tile)}root.append(tiles,element('p',[...v.surname].map((c,i)=>`${c} ${v.s[i]}画`).join(' ／ ')+' ｜ '+[...v.name].map((c,i)=>`${c} ${v.n[i]}画`).join(' ／ '),'breakdown'));if(source)root.append(element('p','吉凶表の出典：'+source,'hint'));return v}catch(e){$('error').textContent=e.message;showGokakuGuide();return null}}
+/* 候補フォントの選択：再開時にHTMLと合わせてコメントを解除
 const candidateFonts={
   gothic:'"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif',
   mincho:'"Hiragino Mincho ProN","Yu Mincho",serif',
@@ -95,6 +96,7 @@ function applyCandidateFont(value){
 }
 applyCandidateFont(read('candidate-font','gothic'));
 $('candidate-font').onchange=()=>{applyCandidateFont($('candidate-font').value);save('candidate-font',$('candidate-font').value)};
+*/
 function candidateReadings(candidate){
   const values=candidate.readings||[candidate.reading||''];
   return [...new Set(values.flatMap(value=>value.split(/[,，、・\n]+/)).map(value=>value.trim()).filter(Boolean))];
