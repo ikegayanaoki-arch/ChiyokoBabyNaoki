@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const initialGokakuGuide = $('result').firstElementChild.cloneNode(true);
-function showGokakuGuide(){$('result').replaceChildren(initialGokakuGuide.cloneNode(true))}
+function showGokakuGuide(){$('result').replaceChildren(initialGokakuGuide.cloneNode(true));syncMissingCharacters()}
 const GOKAKU_ORDER = ['天格','人格','地格','外格','総格'];
 const normalize = s => s.normalize('NFC').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).trim();
 const clean = s => s.replace(/[\s　]/gu,'');
@@ -72,8 +72,15 @@ function search(){
   }
   $('search-status').textContent=summaries.join(' ／ ')+'。各一覧から漢字を選んでください。';
 }
-function current(){const surname=clean($('surname').value),name=clean($('given').value);if(!surname||!name)throw Error('苗字と名前を入力してください。');const dict=dictionary(),missing=[...new Set([...surname,...name].filter(c=>!dict[c]))];if(missing.length)throw Error(`画数が未登録の文字：${missing.join('・')}。ページ下部で確認済みの画数を登録してください。`);const s=[...surname].map(c=>dict[c].strokes),n=[...name].map(c=>dict[c].strokes);return {surname,surnameReading:$('surname-reading').value.trim(),name,reading:$('name-reading').value.trim(),s,n,values:calculateGokaku(s,n)}}
-function render(){try{const v=current();$('error').textContent='';const root=element('div',undefined,'result-content');$('result').replaceChildren(root);root.append(element('div',v.surname+' '+v.name,'fullname'),element('p',v.reading));const tiles=element('dl',undefined,'tiles');tiles.setAttribute('aria-label','五格の一覧');const fs=v.s.length===1?1:0,fn=v.n.length===1?1:0;const sums={天格:v.s.join(' + ')+(fs?' + 1（仮数）':''),人格:`${v.s.at(-1)} + ${v.n[0]}`,地格:v.n.join(' + ')+(fn?' + 1（仮数）':''),外格:`${v.values.総格} − ${v.values.人格}`+((fs+fn)?` + ${fs+fn}（仮数）`:''),総格:[...v.s,...v.n].join(' + ')};for(const label of GOKAKU_ORDER){const num=v.values[label];const tile=element('div',undefined,'tile');const detail=element('dd',undefined,'grid-detail'),count=element('div',undefined,'grid-count');count.append(element('b',String(num)),element('span','画'));detail.append(count,fortuneView(num),element('small','計算：'+sums[label]));tile.append(element('dt',label),detail);tiles.append(tile)}root.append(tiles,element('p',[...v.surname].map((c,i)=>`${c} ${v.s[i]}画`).join(' ／ ')+' ｜ '+[...v.name].map((c,i)=>`${c} ${v.n[i]}画`).join(' ／ '),'breakdown'));if(source)root.append(element('p','吉凶表の出典：'+source,'hint'));return v}catch(e){$('error').textContent=e.message;showGokakuGuide();return null}}
+function syncMissingCharacters(){
+  const dict=dictionary(),missing=[...new Set([...clean($('surname').value),...clean($('given').value)].filter(c=>!dict[c]))];
+  $('missing-character-registration').hidden=!missing.length;
+  if(missing.length&&!missing.includes($('custom-char').value)){
+    $('custom-char').value=missing[0];$('custom-strokes').value='';$('custom-readings').value='';$('custom-status').textContent='';
+  }
+}
+function current(){const surname=clean($('surname').value),name=clean($('given').value);if(!surname||!name)throw Error('苗字と名前を入力してください。');const dict=dictionary(),missing=[...new Set([...surname,...name].filter(c=>!dict[c]))];if(missing.length)throw Error(`画数が未登録の文字：${missing.join('・')}。「名前を組み立てる」パネル下部で確認済みの画数を登録してください。`);const s=[...surname].map(c=>dict[c].strokes),n=[...name].map(c=>dict[c].strokes);return {surname,surnameReading:$('surname-reading').value.trim(),name,reading:$('name-reading').value.trim(),notes:$('name-notes').value.trim(),s,n,values:calculateGokaku(s,n)}}
+function render(){syncMissingCharacters();try{const v=current();$('error').textContent='';const root=element('div',undefined,'result-content');$('result').replaceChildren(root);root.append(element('div',v.surname+' '+v.name,'fullname'),element('p',v.reading));const tiles=element('dl',undefined,'tiles');tiles.setAttribute('aria-label','五格の一覧');const fs=v.s.length===1?1:0,fn=v.n.length===1?1:0;const sums={天格:v.s.join(' + ')+(fs?' + 1（仮数）':''),人格:`${v.s.at(-1)} + ${v.n[0]}`,地格:v.n.join(' + ')+(fn?' + 1（仮数）':''),外格:`${v.values.総格} − ${v.values.人格}`+((fs+fn)?` + ${fs+fn}（仮数）`:''),総格:[...v.s,...v.n].join(' + ')};for(const label of GOKAKU_ORDER){const num=v.values[label];const tile=element('div',undefined,'tile');const detail=element('dd',undefined,'grid-detail'),count=element('div',undefined,'grid-count');count.append(element('b',String(num)),element('span','画'));detail.append(count,fortuneView(num),element('small','計算：'+sums[label]));tile.append(element('dt',label),detail);tiles.append(tile)}root.append(tiles,element('p',[...v.surname].map((c,i)=>`${c} ${v.s[i]}画`).join(' ／ ')+' ｜ '+[...v.name].map((c,i)=>`${c} ${v.n[i]}画`).join(' ／ '),'breakdown'));if(source)root.append(element('p','吉凶表の出典：'+source,'hint'));return v}catch(e){$('error').textContent=e.message;showGokakuGuide();return null}}
 const candidateFonts={
   gothic:'"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif',
   mincho:'"Hiragino Mincho ProN","Yu Mincho",serif',
@@ -99,18 +106,20 @@ function renderBookmarks(){
   bookmarks.forEach((v,i)=>{
     const row=element('div',undefined,'saved'),info=element('div',undefined,'saved-info');
     info.append(element('strong',v.surname+' '+v.name),element('p',[v.surnameReading,candidateReadings(v).join('・')].filter(Boolean).join(' ')));
+    if(v.notes)info.append(element('p',v.notes,'candidate-notes'));
     const open=element('button','表示','secondary');
-    open.onclick=()=>{$('surname').value=v.surname;$('surname-reading').value=v.surnameReading||'';$('given').value=v.name;$('name-reading').value=candidateReadings(v).join('・');selectedNameCharacters=[...v.name];if(selectedNameCharacters.length<=2)$('name-length').value=String(selectedNameCharacters.length);search();render();refreshCombinations()};
-    const edit=element('button','読みを編集','secondary'),editor=element('form',undefined,'reading-editor');editor.hidden=true;
+    open.onclick=()=>{$('surname').value=v.surname;$('surname-reading').value=v.surnameReading||'';$('given').value=v.name;$('name-reading').value=candidateReadings(v).join('・');$('name-notes').value=v.notes||'';selectedNameCharacters=[...v.name];if(selectedNameCharacters.length<=2)$('name-length').value=String(selectedNameCharacters.length);search();render();refreshCombinations()};
+    const edit=element('button','編集','secondary'),editor=element('form',undefined,'reading-editor');editor.hidden=true;
     const surnameLabel=element('label','苗字の読み'),surnameInput=element('input');surnameInput.value=v.surnameReading||'';surnameLabel.append(surnameInput);
     const readingLabel=element('label','名前の読み（1行に1つ）'),readingInput=element('textarea');readingInput.rows=3;readingInput.value=candidateReadings(v).join('\n');readingLabel.append(readingInput);
-    const actions=element('div',undefined,'actions'),submit=element('button','読みを保存'),cancel=element('button','キャンセル','secondary');submit.type='submit';cancel.type='button';
-    actions.append(submit,cancel);const status=element('p',undefined,'error');status.setAttribute('role','status');editor.append(surnameLabel,readingLabel,actions,status);
+    const notesLabel=element('label','意味・思い（任意）'),notesInput=element('textarea');notesInput.rows=3;notesInput.value=v.notes||'';notesLabel.append(notesInput);
+    const actions=element('div',undefined,'actions'),submit=element('button','変更を保存'),cancel=element('button','キャンセル','secondary');submit.type='submit';cancel.type='button';
+    actions.append(submit,cancel);const status=element('p',undefined,'error');status.setAttribute('role','status');editor.append(surnameLabel,readingLabel,notesLabel,actions,status);
     edit.onclick=()=>{editor.hidden=!editor.hidden;if(!editor.hidden)readingInput.focus()};
-    cancel.onclick=()=>{surnameInput.value=v.surnameReading||'';readingInput.value=candidateReadings(v).join('\n');editor.hidden=true;status.textContent=''};
+    cancel.onclick=()=>{surnameInput.value=v.surnameReading||'';readingInput.value=candidateReadings(v).join('\n');notesInput.value=v.notes||'';editor.hidden=true;status.textContent=''};
     editor.onsubmit=async event=>{
       event.preventDefault();const readings=candidateReadings({reading:readingInput.value});
-      const updated={...v,surnameReading:surnameInput.value.trim(),readings,reading:readings.join('・')};
+      const updated={...v,notes:notesInput.value.trim(),surnameReading:surnameInput.value.trim(),readings,reading:readings.join('・')};
       const next=bookmarks.map((item,index)=>index===i?updated:item);
       try{await persistCandidate(updated,next)}catch(e){status.textContent=e.message}
     };
@@ -153,7 +162,7 @@ function bookmarksCsv(rows){
     if(/^[\s\uFEFF]*[=+@-]/u.test(text))text="'"+text;
     return '"'+text.replace(/"/g,'""')+'"';
   };
-  return '\uFEFF'+[['苗字','名前','苗字の読み','名前の読み'],...rows.map(v=>[v.surname,v.name,v.surnameReading,candidateReadings(v).join('・')])].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
+  return '\uFEFF'+[['苗字','名前','苗字の読み','名前の読み','意味・思い'],...rows.map(v=>[v.surname,v.name,v.surnameReading,candidateReadings(v).join('・'),v.notes||''])].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
 }
 $('export-bookmarks').onclick=()=>{
   if(!bookmarks.length)return;
@@ -211,11 +220,12 @@ function renderCombinationPage(){
   }
 }
 function refreshCombinations(){
+  syncMissingCharacters();
   combinationResults=[];combinationPage=0;renderCombinationPage();
   const status=$('combination-status'),surname=clean($('surname').value);
   if(!surname){status.textContent='苗字を入力すると、条件に合う画数の組み合わせを表示します。';return}
   const dict=dictionary(),missing=[...new Set([...surname].filter(c=>!dict[c]))];
-  if(missing.length){status.textContent=`画数が未登録の文字：${missing.join('・')}。ページ下部で確認済みの画数を登録してください。`;return}
+  if(missing.length){status.textContent=`画数が未登録の文字：${missing.join('・')}。「名前を組み立てる」パネル下部で確認済みの画数を登録してください。`;return}
   const strokes=[...surname].map(c=>dict[c].strokes),ten=strokes.reduce((a,b)=>a+b,0)+(strokes.length===1?1:0),fortune=fortuneFor(ten);
   const allowed=$('fortune-filter').value==='excellent'?['◎']:['◎','○'];
   const condition=allowed.length===1?'◎のみ':'◎または○';
@@ -235,8 +245,8 @@ $('surname-reading').value=read('surname-reading','いけがや')||'いけがや
 syncFortuneEditor();
 $('surname-form').onsubmit=e=>{e.preventDefault();const val=clean($('surname').value);if(!val)return;$('surname').value=val;const reading=$('surname-reading').value.trim();$('surname-reading').value=reading;const surnameSaved=save('surname',val),readingSaved=save('surname-reading',reading);if(surnameSaved&&readingSaved)$('saved-status').textContent='苗字「'+val+'」'+(reading?'（'+reading+'）':'')+'を保存しました。';refreshCombinations();if($('given').value)render()};
 $('surname-reading').oninput=()=>{$('saved-status').textContent='保存ボタンで苗字と読み仮名を登録してください。'};
-$('search-form').onsubmit=e=>{e.preventDefault();search()};$('calculate').onclick=render;$('given').oninput=()=>{selectedNameCharacters=[...clean($('given').value)];search();if($('given').value)render();else{showGokakuGuide();$('error').textContent=''}};$('surname').oninput=()=>{$('saved-status').textContent='保存ボタンで苗字を登録してください。';refreshCombinations();if($('given').value)render()};$('name-reading').oninput=()=>{if($('given').value)render()};$('clear').onclick=()=>{selectedNameCharacters=[];search();$('given').value='';$('name-reading').value='';showGokakuGuide();$('error').textContent=''};
-$('bookmark').onclick=async()=>{const v=render();if(!v)return;try{if(sharedMode&&(!sharedSheet||Date.now()>=sharedSheet.expires))await connectSharing()}catch(e){$('error').textContent=e.message;return}if(bookmarks.some(b=>b.surname===v.surname&&b.name===v.name&&b.reading===v.reading&&(b.surnameReading||'')===v.surnameReading))return;const candidate={id:crypto.randomUUID(),surname:v.surname,surnameReading:v.surnameReading,name:v.name,reading:v.reading,readings:candidateReadings(v)};try{await persistCandidate(candidate,[...bookmarks,candidate])}catch(e){$('error').textContent=e.message}};
+$('search-form').onsubmit=e=>{e.preventDefault();search()};$('calculate').onclick=render;$('given').oninput=()=>{selectedNameCharacters=[...clean($('given').value)];search();if($('given').value)render();else{showGokakuGuide();$('error').textContent=''}};$('surname').oninput=()=>{$('saved-status').textContent='保存ボタンで苗字を登録してください。';refreshCombinations();if($('given').value)render()};$('name-reading').oninput=()=>{if($('given').value)render()};$('clear').onclick=()=>{selectedNameCharacters=[];search();$('given').value='';$('name-reading').value='';$('name-notes').value='';showGokakuGuide();$('error').textContent=''};
+$('bookmark').onclick=async()=>{const v=render();if(!v)return;try{if(sharedMode&&(!sharedSheet||Date.now()>=sharedSheet.expires))await connectSharing()}catch(e){$('error').textContent=e.message;return}if(bookmarks.some(b=>b.surname===v.surname&&b.name===v.name&&b.reading===v.reading&&(b.surnameReading||'')===v.surnameReading&&(b.notes||'')===v.notes))return;const candidate={id:crypto.randomUUID(),surname:v.surname,surnameReading:v.surnameReading,name:v.name,reading:v.reading,notes:v.notes,readings:candidateReadings(v)};try{await persistCandidate(candidate,[...bookmarks,candidate])}catch(e){$('error').textContent=e.message}};
 $('save-table').onclick=()=>{
   const next={};
   for(const line of $('fortune-table').value.split('\n').filter(x=>x.trim())){
@@ -258,17 +268,17 @@ $('reset-table').onclick=()=>{
   $('table-status').textContent=ok?'画像から抽出した60件の表に戻しました。':'保存できませんでした。';
   refreshCombinations();renderSavedGokaku();if($('given').value)render();
 };
-$('custom-form').onsubmit=e=>{e.preventDefault();const c=$('custom-char').value.trim(),s=Number($('custom-strokes').value),r=$('custom-readings').value.split(/[,，、]/).map(normalize).filter(Boolean);if([...c].length!==1||!/^\p{Script=Han}$/u.test(c)||!Number.isInteger(s)||s<1||s>64||!r.length){$('custom-status').textContent='漢字1字・1〜64の画数・読みを入力してください。';return}custom[c]={strokes:s,readings:r};$('custom-status').textContent=save('custom',custom)?`${c}を登録しました。`:'保存できませんでした。';search();refreshCombinations();renderSavedGokaku();if($('given').value)render()};
+$('custom-form').onsubmit=e=>{e.preventDefault();const c=$('custom-char').value.trim(),s=Number($('custom-strokes').value),r=$('custom-readings').value.split(/[,，、]/).map(normalize).filter(Boolean);if([...c].length!==1||!/^\p{Script=Han}$/u.test(c)||!Number.isInteger(s)||s<1||s>64||!r.length){$('custom-status').textContent='漢字1字・1〜64の画数・読みを入力してください。';return}const next={...custom,[c]:{strokes:s,readings:r}};if(!save('custom',next)){$('custom-status').textContent='保存できませんでした。';return}custom=next;$('custom-status').textContent=`${c}を登録しました。`;search();refreshCombinations();renderSavedGokaku();if($('given').value)render()};
 search();renderBookmarks();refreshCombinations();
 
 const panelToggles=[...document.querySelectorAll('[data-panel]')];
-let panelVisibility={...read('panel-visibility',{}),'surname-panel':false,'combinations-panel':false,'search-panel':false};
+let panelVisibility={...read('panel-visibility',{}),'surname-panel':false,'combinations-panel':false,'search-panel':false,'settings-panel':false};
 function applyPanelVisibility(){
   for(const toggle of panelToggles){
-    const visible=panelVisibility[toggle.dataset.panel]??!['surname-panel','combinations-panel','search-panel'].includes(toggle.dataset.panel);
+    const visible=panelVisibility[toggle.dataset.panel]??!['surname-panel','combinations-panel','search-panel','settings-panel'].includes(toggle.dataset.panel);
     toggle.checked=visible;$(toggle.dataset.panel).hidden=!visible;
   }
-  for(const group of document.querySelectorAll('.primary-panels,.utility-panels')){
+  for(const group of document.querySelectorAll('.name-candidates-row,.primary-panels,.utility-panels')){
     const count=group.querySelectorAll('.panel:not([hidden])').length;
     group.style.setProperty('--panel-count',Math.max(1,count));
     group.hidden=count===0;
@@ -324,7 +334,9 @@ let sharingConfig=defaultSharingConfig||normalizeSharingConfig(read('sharing-con
 let sharedMode=Boolean(sharingConfig);
 $('google-client-id').value=sharingConfig?.clientId||'';
 $('spreadsheet-id').value=sharingConfig?.spreadsheetId||'';
-if(sharedMode){bookmarks=[];renderBookmarks()}
+function sharedCacheKey(){return 'shared-cache-'+sharingConfig.spreadsheetId}
+function cacheSharedCandidates(){save(sharedCacheKey(),bookmarks)}
+if(sharedMode){bookmarks=read(sharedCacheKey(),[]);renderBookmarks()}
 function sharingUI(message){
   if(message)$('sharing-status').textContent=message;
   $('sharing-refresh').disabled=$('sharing-import').disabled=!sharedSheet||sharingBusy;
@@ -342,7 +354,7 @@ async function sharingTask(action){
 async function persistCandidate(candidate,next){
   if(sharedMode){
     if(!sharedSheet)throw Error('Googleに接続してから保存してください。');
-    await sharingTask(async()=>{await sharedSheet.append([candidate]);bookmarks=await sharedSheet.load();renderBookmarks()});
+    await sharingTask(async()=>{await sharedSheet.append([candidate]);bookmarks=await sharedSheet.load();cacheSharedCandidates();renderBookmarks()});
   }else{if(!save('bookmarks',next))throw Error('端末に保存できませんでした。');bookmarks=next;renderBookmarks()}
   sharingUI();
 }
@@ -356,20 +368,20 @@ $('sharing-save').onclick=()=>{
 async function connectSharing(){
   if(!sharingConfig)throw Error('先に共有設定を保存してください。');
   const sheet=new NamingSheet(sharingConfig.clientId,sharingConfig.spreadsheetId);
-  await sharingTask(async()=>{await sheet.authorize();const rows=await sheet.load();sharedSheet=sheet;sharedMode=true;bookmarks=rows;renderBookmarks()});
+  await sharingTask(async()=>{await sheet.authorize();const rows=await sheet.load();sharedSheet=sheet;sharedMode=true;bookmarks=rows;cacheSharedCandidates();renderBookmarks()});
 }
 $('sharing-connect').onclick=async()=>{try{await connectSharing()}catch(e){sharingUI(e.message)}};
 $('sharing-connect-main').onclick=()=>$('sharing-connect').click();
-$('sharing-refresh').onclick=async()=>{try{await sharingTask(async()=>{bookmarks=await sharedSheet.load();renderBookmarks()})}catch{}};
+$('sharing-refresh').onclick=async()=>{try{await sharingTask(async()=>{bookmarks=await sharedSheet.load();cacheSharedCandidates();renderBookmarks()})}catch{}};
 $('sharing-import').onclick=async()=>{
   try{await sharingTask(async()=>{
     const rows=await sharedSheet.load(),local=read('bookmarks',[]);
-    const key=v=>JSON.stringify([v.surname,v.name,v.surnameReading||'',candidateReadings(v).sort()]);
+    const key=v=>JSON.stringify([v.surname,v.name,v.surnameReading||'',candidateReadings(v).sort(),v.notes||'']);
     const seen=new Set(rows.map(key)),add=[];
     for(const v of local){if(seen.has(key(v)))continue;seen.add(key(v));add.push({...v,id:'local-'+key(v),readings:candidateReadings(v)})}
-    await sharedSheet.append(add);bookmarks=await sharedSheet.load();renderBookmarks();
+    await sharedSheet.append(add);bookmarks=await sharedSheet.load();cacheSharedCandidates();renderBookmarks();
   })}catch{}
 };
 $('sharing-disconnect').onclick=()=>{sharedSheet=null;bookmarks=[];renderBookmarks();sharingUI('接続を終了しました。共有候補を見るにはGoogleに接続してください。')};
 $('sharing-local').onclick=()=>{sharedSheet=null;sharedMode=false;sharingConfig=null;save('sharing-config',null);bookmarks=read('bookmarks',[]);renderBookmarks();sharingUI('端末内の候補を表示しています。')};
-sharingUI(sharedMode?'共有モードです。「Googleに接続」で候補を読み込んでください。':'端末内の候補を表示しています。共有するには設定を開いてください。');
+sharingUI(sharedMode?'前回の共有候補を表示しています（最新とは限りません）。Googleに接続すると最新データを読み込みます。':'端末内の候補を表示しています。共有するには設定を開いてください。');

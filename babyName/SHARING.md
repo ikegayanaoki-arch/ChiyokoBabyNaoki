@@ -71,3 +71,7 @@ id	surname	name	surnameReading	readings	deleted	updatedAt	version
 - シート名・見出しエラー：「nameList」タブとA1〜H1を確認します。
 - Google認証が開かない：ポップアップ制限や広告ブロッカーを確認します。
 - TestingのアプリはGoogleのポリシーによる再認証や利用制限の対象です。夫婦向けの試用構成として用意しています。
+
+## 意味・思い
+
+I列に任意の「意味・思い」を保存します。I1には `notes` と入力すると列の用途がわかります（読み込みに必須ではありません）。従来のA〜H列だけの候補も引き続き読めます。空欄も保存できます。
