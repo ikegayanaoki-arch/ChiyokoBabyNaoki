@@ -66,5 +66,27 @@ body{height:auto;min-height:100dvh}main{display:block;flex:1}.timeline{display:g
 
 .day-card .image-placeholder{display:grid;place-items:center;width:100%;height:clamp(120px,19vw,260px);border:1px dashed #cfddd6;border-radius:8px;background:#f4f7f5;color:#80938a;font-size:14px;letter-spacing:.06em}@media(max-width:600px){.day-card .image-placeholder{height:90px;font-size:12px}}
 
+/* Compact mobile event overview. */
+@media(max-width:600px){
+ .checkup-overview{padding:14px 10px;margin-bottom:16px;border-radius:12px}
+ .overview-heading{gap:8px}
+ .overview-heading::before{height:32px;width:4px}
+ .overview-heading h2{margin-top:2px;font-size:18px;letter-spacing:0}
+ .checkup-overview small{font-size:9px}
+ .clinic-legend{gap:4px 10px;margin-top:10px;font-size:10px}
+ .clinic-legend li{gap:4px}
+ .legend-swatch{width:12px;height:10px;border-radius:3px}
+ .overview-vertical{padding-left:12px;margin:12px 0 0 4px}
+ .overview-vertical>li{grid-template-columns:28px minmax(0,1fr);gap:6px;padding-bottom:6px}
+ .overview-vertical>li::before{left:-17px;top:16px;width:6px;height:6px;box-shadow:0 0 0 3px #fff}
+ .overview-vertical h3{font-size:12px;line-height:40px}
+ .overview-vertical li>div{gap:4px;padding:4px;min-height:40px;border-radius:8px}
+ .overview-vertical a.clinic-kuramoto,.overview-vertical a.clinic-kamura{flex:0 1 auto;width:auto;height:auto;min-height:32px;padding:5px 6px;gap:4px;font-size:12px;border-radius:6px;box-shadow:none}
+ .overview-vertical a span{font-size:9px}
+ .overview-vertical .due-event{min-height:32px;padding:4px 8px;gap:8px;border-radius:6px}
+ .overview-vertical .due-event time{font-size:12px}
+ .overview-vertical .due-event>span{font-size:10px}
+}
+
 /* Fill early photo cards while keeping image proportions. */
 .photo-record-day .day-card .thumb img{object-fit:cover;object-position:center}
