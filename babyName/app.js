@@ -314,7 +314,13 @@ $('show-gokaku-descriptions').onchange=()=>{
 applyGokakuDescriptions();
 
 // Shared candidates are kept separate from the original local collection.
-let sharingConfig=read('sharing-config',null), sharedSheet=null, sharingBusy=false;
+function normalizeSharingConfig(config){
+  const clientId=String(config?.clientId||'').trim(),raw=String(config?.spreadsheetId||'').trim();
+  const spreadsheetId=raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/)?.[1]||raw;
+  return clientId.endsWith('.apps.googleusercontent.com')&&/^[a-zA-Z0-9_-]{20,}$/.test(spreadsheetId)?{clientId,spreadsheetId}:null;
+}
+const defaultSharingConfig=normalizeSharingConfig(window.NAMING_SHARING_CONFIG);
+let sharingConfig=defaultSharingConfig||normalizeSharingConfig(read('sharing-config',null)), sharedSheet=null, sharingBusy=false;
 let sharedMode=Boolean(sharingConfig);
 $('google-client-id').value=sharingConfig?.clientId||'';
 $('spreadsheet-id').value=sharingConfig?.spreadsheetId||'';
@@ -322,7 +328,7 @@ if(sharedMode){bookmarks=[];renderBookmarks()}
 function sharingUI(message){
   if(message)$('sharing-status').textContent=message;
   $('sharing-refresh').disabled=$('sharing-import').disabled=!sharedSheet||sharingBusy;
-  $('sharing-connect').disabled=$('sharing-save').disabled=$('sharing-disconnect').disabled=$('sharing-local').disabled=sharingBusy;
+  $('sharing-connect-main').disabled=$('sharing-connect').disabled=$('sharing-save').disabled=$('sharing-disconnect').disabled=$('sharing-local').disabled=sharingBusy;
   $('bookmark').disabled=sharingBusy||(sharedMode&&!sharedSheet);
   for(const button of $('bookmarks').querySelectorAll('button'))button.disabled=sharingBusy||(sharedMode&&!sharedSheet);
 }
@@ -352,6 +358,7 @@ $('sharing-connect').onclick=async()=>{
   const sheet=new NamingSheet(sharingConfig.clientId,sharingConfig.spreadsheetId);
   try{await sharingTask(async()=>{await sheet.authorize();const rows=await sheet.load();sharedSheet=sheet;sharedMode=true;bookmarks=rows;renderBookmarks()})}catch{};
 };
+$('sharing-connect-main').onclick=()=>$('sharing-connect').click();
 $('sharing-refresh').onclick=async()=>{try{await sharingTask(async()=>{bookmarks=await sharedSheet.load();renderBookmarks()})}catch{}};
 $('sharing-import').onclick=async()=>{
   try{await sharingTask(async()=>{

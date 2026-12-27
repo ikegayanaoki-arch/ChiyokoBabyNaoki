@@ -31,6 +31,12 @@ id	surname	name	surnameReading	readings	deleted	updatedAt	version
 
 公式手順：https://developers.google.com/workspace/sheets/api/quickstart/js
 
+## 各端末での設定入力を省く場合
+
+`sharing-config.js` の `clientId` にOAuthクライアントID、`spreadsheetId` に共有シートのURLまたはIDを入力して、サイトと一緒に公開してください。この共通設定を端末の保存設定より優先して使います。初期状態の空欄では従来の手動入力を使います。
+
+設定済みのサイトでは、各端末で「Googleに接続」を押すだけです。Googleログインとアクセス許可はそれぞれ必要です。共通設定は公開ファイルになるので、クライアントシークレットやトークンは書かないでください。シート自体の共有設定は「制限付き」を維持します。
+
 ## 3. サイトで接続する（夫婦それぞれの端末で実施）
 
 1. 更新されたサイトで「保存した名前候補」→「夫婦で共有する設定」を開きます。
