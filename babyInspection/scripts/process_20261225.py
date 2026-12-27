@@ -29,7 +29,7 @@ def corners(frame):
     return None
 
 if __name__ == '__main__':
-    cap = cv2.VideoCapture(str(ROOT/'20261225/original.mp4'))
+    cap = cv2.VideoCapture(str(ROOT/'videos/20261225/original.mp4'))
     fps = cap.get(cv2.CAP_PROP_FPS)
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     points = []
@@ -46,9 +46,9 @@ if __name__ == '__main__':
     # Fill rare missed detections, then smooth a short centered window.
     coords = np.stack([np.interp(np.arange(len(points)), valid, tracked[:,j,k]) for j in range(4) for k in range(2)],axis=1).reshape(-1,4,2)
     coords = np.stack([np.convolve(np.pad(coords[:,j,k], (2,2), mode='edge'), np.ones(5)/5, mode='valid') for j in range(4) for k in range(2)],axis=1).reshape(-1,4,2)
-    (ROOT/'20261225/tracking.json').write_text(json.dumps({'fps':fps,'frames':len(points),'detected':len(valid),'corners':coords.round(2).tolist()}))
-    cap = cv2.VideoCapture(str(ROOT/'20261225/original.mp4'))
-    proc = subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','960x720','-r',str(fps),'-i','pipe:0','-i',str(ROOT/'20261225/original.mp4'),'-map','0:v','-map','1:a:0','-c:v','libx264','-preset','fast','-crf','24','-pix_fmt','yuv420p','-c:a','copy','-map_metadata','-1','-movflags','+faststart',str(ROOT/'20261225/monitor_front.mp4')],stdin=subprocess.PIPE)
+    (ROOT/'videos/20261225/tracking.json').write_text(json.dumps({'fps':fps,'frames':len(points),'detected':len(valid),'corners':coords.round(2).tolist()}))
+    cap = cv2.VideoCapture(str(ROOT/'videos/20261225/original.mp4'))
+    proc = subprocess.Popen(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','960x720','-r',str(fps),'-i','pipe:0','-i',str(ROOT/'videos/20261225/original.mp4'),'-map','0:v','-map','1:a:0','-c:v','libx264','-preset','fast','-crf','24','-pix_fmt','yuv420p','-c:a','copy','-map_metadata','-1','-movflags','+faststart',str(ROOT/'videos/20261225/monitor_front.mp4')],stdin=subprocess.PIPE)
     dest = np.float32([[0,0],[959,0],[959,719],[0,719]])
     last_corrected = None
     for i,p in enumerate(coords):

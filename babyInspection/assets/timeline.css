@@ -3,3 +3,68 @@ html{scroll-behavior:smooth}body{padding:24px 3vw}header,main{max-width:1440px}h
 body{min-height:100dvh;display:flex;flex-direction:column;padding:clamp(12px,2vw,24px);gap:12px}header,main{width:100%;max-width:none;margin:0}header{flex:none}main{flex:1;display:flex;min-height:0}.timeline{flex:1;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));grid-auto-rows:minmax(160px,1fr);gap:clamp(10px,1.2vw,20px)}.day{display:flex}.day-open{display:flex;flex-direction:column;min-width:0;height:100%;padding:clamp(8px,1vw,14px)}.day-heading{width:100%;flex:none}.thumbs{width:100%;flex:1;min-height:0}.thumb{display:flex;flex-direction:column;min-height:0}.thumb img{flex:1;min-height:80px;height:0;width:100%;object-fit:contain}.thumb>span{flex:none}.date-nav{margin:10px 0 0}dialog{width:96vw}body.viewer-open{overflow:hidden}@media(min-width:700px){body{height:100dvh}.timeline{min-height:0}.thumb img{min-height:65px}}@media(max-width:699px){.timeline{grid-auto-rows:minmax(180px,auto)}.thumb img{height:120px;flex:auto}}
 /* Keep date cards in two consistent columns with comfortable preview sizes. */
 body{height:auto;min-height:100dvh}main{display:block;flex:1}.timeline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;align-items:stretch;gap:18px}.day-open{padding:16px}.day-heading{margin-bottom:12px}.thumbs{flex:none}.thumb img{flex:none;height:clamp(120px,19vw,260px);min-height:0}.thumb>span{margin-top:8px}@media(max-width:600px){.timeline{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.day-open{padding:8px}.day-heading{flex-wrap:wrap;gap:4px}.day-heading time{font-size:15px}.open-label{font-size:10px}.thumbs{gap:4px}.thumb img{height:90px}.thumb>span{font-size:10px}}
+
+/* White timeline panel with month cards and inline date milestones. */
+.checkup-overview{margin:0 0 28px;padding:28px;background:#fff;color:#243746;color-scheme:light;border:1px solid #dde8e3;border-radius:20px;box-shadow:0 8px 28px #173e4307;overflow:hidden}
+.overview-heading{display:flex;align-items:center;gap:14px}
+.overview-heading::before{content:"";width:5px;height:44px;border-radius:4px;background:linear-gradient(#173e43,#75b49d)}
+.checkup-overview small{color:#548574;font-size:10px;font-weight:650;letter-spacing:.18em}
+.overview-heading h2{margin:4px 0 0;font-size:24px;letter-spacing:.05em;color:#173e43}
+.checkup-overview .overview-note{font-size:12px;color:#6a7e78;line-height:1.8;margin:16px 0}
+.overview-horizontal{overflow-x:auto;padding:2px 0 0}
+.checkup-gantt{width:100%;min-width:900px;table-layout:fixed;border-collapse:separate;border-spacing:8px 0;font-size:13px}
+.checkup-overview .checkup-gantt th,.checkup-overview .checkup-gantt td{border:0;text-align:center;background:#f2f7f4;padding:0}
+.checkup-overview .checkup-gantt thead th{height:52px;border-radius:12px 12px 0 0;color:#335c50;font-size:15px;font-weight:650;letter-spacing:.05em}
+.checkup-overview .checkup-gantt td{height:66px;border-radius:0 0 12px 12px;background:#f2f7f4;vertical-align:top}
+.checkup-gantt .gantt-dates{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:4px 6px 14px}
+.checkup-overview .checkup-point{position:static;display:inline-flex;align-items:center;justify-content:center;flex:0 0 50px;min-height:40px;padding:8px 4px;border:1px solid #c8dfd2;border-radius:10px;background:#fff;color:#245e4c;font-size:13px;font-weight:650;text-decoration:none;font-variant-numeric:tabular-nums;box-shadow:0 3px 8px #214b3510;transition:background .18s,box-shadow .18s,transform .18s}
+.checkup-overview .checkup-point:hover{background:#173e43;border-color:#173e43;color:#fff;transform:translateY(-2px);box-shadow:0 5px 12px #173e4320}
+.gantt-empty{font-size:11px;color:#8a9d95;letter-spacing:.04em}
+.checkup-overview a:focus-visible{outline:3px solid #43856b;outline-offset:3px}
+.overview-vertical{display:none}
+.overview-archive-guide{margin-top:20px;padding-top:18px;border-top:1px solid #e7eeea}
+.overview-archive-guide p{margin:0 0 14px;font-size:13px;line-height:1.8;color:#61756d}
+.overview-archive-guide .date-nav{margin:0;gap:8px}
+.inspection-page .overview-archive-guide .date-nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border:1px solid #173e43;border-radius:9px;background:#173e43;color:#fff;text-decoration:none;box-shadow:0 2px 5px #173e4310}
+.inspection-page .overview-archive-guide .date-nav a:hover{background:#28585a;border-color:#28585a}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:600px){
+ .checkup-overview{padding:22px 16px;border-radius:16px}
+ .overview-heading h2{font-size:22px}
+ .overview-horizontal{display:none}
+ .overview-vertical{display:block;list-style:none;padding:0 0 0 20px;margin:22px 0 0 6px;border-left:2px solid #d5e6dd}
+ .overview-vertical>li{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:0 0 12px}
+ .overview-vertical>li:last-child{padding-bottom:0}
+ .overview-vertical>li::before{content:"";position:absolute;left:-26px;top:17px;width:8px;height:8px;border-radius:50%;background:#49836b;box-shadow:0 0 0 4px #fff}
+ .overview-vertical h3{margin:0;font-size:14px;line-height:44px;color:#335c50}
+ .overview-vertical li>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;background:#f2f7f4;border-radius:12px;min-height:48px}
+ .overview-vertical a{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #c8dfd2;border-radius:9px;background:#fff;color:#245e4c;text-decoration:none;font-size:14px;box-shadow:0 2px 5px #214b3509}
+ .overview-vertical a span,.overview-empty{font-size:11px;color:#7a9084}
+ .overview-vertical a:hover{background:#e1efe7}
+}
+@media(prefers-reduced-motion:reduce){.checkup-overview .checkup-point{transition:none}.checkup-overview .checkup-point:hover{transform:none}}
+
+/* Upcoming birth milestone in the next calendar year. */
+.checkup-gantt{min-width:1180px}.event-year{display:block;font-size:10px;font-weight:500;letter-spacing:.08em;color:#718d81;line-height:1.2}.due-event{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;padding:6px 10px;background:#fbece8;border:1px solid #e8c5b9;border-radius:10px;color:#94543f;white-space:nowrap}.due-event time{font-size:14px;font-weight:700}.due-event>span{font-size:10px;letter-spacing:.03em}.checkup-overview .checkup-gantt td:last-child,.checkup-overview .checkup-gantt th:last-child{background:#fcf3ef}.checkup-gantt td:last-child .gantt-dates{padding-bottom:10px}@media(max-width:600px){.overview-vertical .event-year{margin-top:-8px}.overview-vertical .due-month>div{background:#fcf3ef}.overview-vertical .due-event{flex-direction:row;gap:12px;padding:8px 14px}.overview-vertical .due-event>span{font-size:12px;color:#94543f}}
+
+/* Early photo records share the date navigation with video records. */
+.checkup-gantt{min-width:1280px}.record-page-link{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;background:#eef4f1;border:1px solid #c8dfd2;border-radius:8px;color:#285851;text-decoration:none;font-size:12px;white-space:nowrap}.record-page-link:hover{background:#dcece3}
+
+/* Clinic colors apply to both horizontal and phone date buttons. */
+.checkup-overview a.clinic-kuramoto{background:#fff4cc;border-color:#ead99b;color:#735e20}.checkup-overview a.clinic-kuramoto:hover{background:#f9e8a8;border-color:#d8bf6c;color:#5f4a14}.checkup-overview a.clinic-kamura{background:#fce5ed;border-color:#ebc4d2;color:#86475e}.checkup-overview a.clinic-kamura:hover{background:#f7d2e0;border-color:#dba1b7;color:#71354c}
+
+.clinic-legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;list-style:none;margin:16px 0 0;padding:0;color:#52685e;font-size:12px}.clinic-legend li{display:flex;align-items:center;gap:8px}.legend-swatch{display:inline-block;width:18px;height:14px;border:1px solid;border-radius:4px}.legend-kuramoto{background:#fff4cc;border-color:#ead99b}.legend-kamura{background:#fce5ed;border-color:#ebc4d2}
+
+/* Reserve the same space for every date, including starred labels. */
+.checkup-overview .gantt-dates .checkup-point{flex:0 0 72px;width:72px;height:44px;min-height:44px;padding:8px 4px;box-sizing:border-box}.checkup-gantt{min-width:1680px}@media(max-width:600px){.overview-vertical a.clinic-kuramoto,.overview-vertical a.clinic-kamura{flex:0 0 112px;width:112px;height:44px;min-height:44px;padding:8px;justify-content:center;white-space:nowrap;box-sizing:border-box}}
+
+/* Let each month reserve its buttons' full width instead of squeezing columns. */
+.checkup-overview .checkup-gantt{table-layout:auto;width:100%;min-width:0}.checkup-overview .checkup-gantt th,.checkup-overview .checkup-gantt td{min-width:80px}.checkup-overview .checkup-gantt .gantt-dates{width:max-content;min-width:100%;flex-wrap:nowrap;gap:8px;padding:4px 12px 14px;box-sizing:border-box}.checkup-overview .gantt-dates .checkup-point{flex:0 0 72px;width:72px;white-space:nowrap}.overview-horizontal{max-width:100%;overflow-x:auto;padding-bottom:8px}
+
+/* Slightly more compact, with equal dimensions for starred and plain dates. */
+.checkup-overview .gantt-dates .checkup-point{flex:0 0 66px;width:66px;height:38px;min-height:38px;padding:6px 3px;font-size:12px;border-radius:8px}.checkup-overview .checkup-gantt .gantt-dates{min-height:44px;gap:6px;padding:4px 10px 10px}.checkup-overview .checkup-gantt td{height:58px}@media(max-width:600px){.overview-vertical a.clinic-kuramoto,.overview-vertical a.clinic-kamura{flex-basis:104px;width:104px;height:40px;min-height:40px;padding:6px;font-size:13px}}
+
+.day-card .image-placeholder{display:grid;place-items:center;width:100%;height:clamp(120px,19vw,260px);border:1px dashed #cfddd6;border-radius:8px;background:#f4f7f5;color:#80938a;font-size:14px;letter-spacing:.06em}@media(max-width:600px){.day-card .image-placeholder{height:90px;font-size:12px}}
+
+/* Fill early photo cards while keeping image proportions. */
+.photo-record-day .day-card .thumb img{object-fit:cover;object-position:center}

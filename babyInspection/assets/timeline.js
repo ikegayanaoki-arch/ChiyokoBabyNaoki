@@ -12,3 +12,13 @@ function open(day){pause();movies.replaceChildren();videos=[];speed.value='1';mu
 document.querySelectorAll('.day-open').forEach(button=>button.onclick=()=>open(days.find(day=>day.date===button.dataset.date)));
 play.onclick=()=>running?pause():start();seek.oninput=()=>jump(Number(seek.value));speed.onchange=()=>videos.forEach(v=>v.playbackRate=Number(speed.value));mute.onchange=()=>{if(videos[0])videos[0].muted=mute.checked};document.querySelector('#viewer-reset').onclick=()=>{pause();jump(0)};document.querySelector('#viewer-close').onclick=()=>viewer.close();viewer.addEventListener('close',()=>{pause();document.body.classList.remove('viewer-open');videos.forEach(v=>{v.removeAttribute('src');v.load()});videos=[];movies.replaceChildren()});viewer.addEventListener('click',e=>{if(e.target===viewer){const r=viewer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)viewer.close()}});
 setInterval(()=>{if(!viewer.open)return;if(running&&videos.length){const a=videos[0];if(!a.seeking&&a.readyState>=2)videos.slice(1).forEach(b=>{if(b.seeking||b.readyState<2)return;const delta=a.currentTime-b.currentTime;if(Math.abs(delta)>.15)b.currentTime=a.currentTime;else b.playbackRate=Number(speed.value)*(1+Math.max(-.04,Math.min(.04,delta*.4)))});if(duration()&&a.currentTime>=duration())pause()}render()},100);
+
+// A reload starts at the page heading, including reloads from a date anchor.
+if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+ history.scrollRestoration = 'manual';
+ if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+ window.addEventListener('pageshow', () => {
+  window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+  history.scrollRestoration = 'auto';
+ }, {once: true});
+}
