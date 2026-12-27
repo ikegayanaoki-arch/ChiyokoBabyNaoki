@@ -17,7 +17,12 @@ class NamingSheet {
     if(!this.token||Date.now()>=this.expires)throw Error('Googleに再接続してください。');
     let response;
     try {response=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${this.id}/values/${encodeURIComponent(range)}${method==='POST'?':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS':''}`,{method,headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})})}catch{throw Error('通信できませんでした。更新して保存結果を確認してください。')}
-    if(!response.ok){if(response.status===401){this.token='';throw Error('Googleに再接続してください。')}throw Error(response.status===403?'シートの編集権限とGoogle Sheets APIの有効化を確認してください。':response.status===404?'スプレッドシートIDを確認してください。':'シート名「nameList」と見出し、Googleの設定を確認してください。')}
+    if(!response.ok){
+      if(response.status===401){this.token='';throw Error('Googleに再接続してください。')}
+      let detail='';try{detail=(await response.json()).error?.message||''}catch{}
+      const hint=response.status===403?'シートの編集権限とGoogle Sheets APIの有効化を確認してください。':response.status===404?'スプレッドシートIDを確認してください。':'シートのタブ名「nameList」を確認してください。';
+      throw Error(`Google Sheets エラー ${response.status}：${hint}${detail?' 詳細：'+detail:''}`);
+    }
     return response.json();
   }
   async load() {
@@ -27,9 +32,10 @@ class NamingSheet {
     const records=new Map();
     for(const row of values.slice(1)){
       if(!row[0])continue;
-      if(row[7]!=='1'||!row[1]||!row[2]||!['true','false'].includes(String(row[5])))throw Error('シートのデータ形式が一致しません。手順書を確認してください。');
+      const deleted=String(row[5]??'').trim().toLowerCase();
+      if(String(row[7]).trim()!=='1'||!row[1]||!row[2]||!['true','false'].includes(deleted))throw Error('シートのデータ形式が一致しません。手順書を確認してください。');
       let readings;try{readings=JSON.parse(row[4]||'[]');if(!Array.isArray(readings)||!readings.every(v=>typeof v==='string'))throw Error()}catch{throw Error('シートの読みデータが不正です。')}
-      records.set(row[0],{id:row[0],surname:row[1],name:row[2],surnameReading:row[3]||'',readings,reading:readings.join('・'),deleted:String(row[5])==='true'});
+      records.set(row[0],{id:row[0],surname:row[1],name:row[2],surnameReading:row[3]||'',readings,reading:readings.join('・'),deleted:deleted==='true'});
     }
     return [...records.values()].filter(v=>!v.deleted);
   }
