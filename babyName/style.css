@@ -147,11 +147,7 @@ footer{padding:12px 16px}
 .reading-editor textarea{resize:vertical}
 .reading-editor .error:empty{display:none}
 
-#saved-gokaku tbody th>strong{font-family:var(--candidate-font,inherit);font-size:2.2rem;font-weight:normal;line-height:1.6}
-/* 候補フォントの選択：再開用
-.candidate-font-control{margin:12px 0}
-.candidate-font-control select{max-width:240px}
-*/
+#saved-gokaku tbody th>strong{font-family:inherit;font-size:2.2rem;font-weight:normal;line-height:1.6}
 
 .impression-legend{display:flex;flex-wrap:wrap;gap:6px;font-size:.75rem;margin-top:10px}
 .impression-legend span{border:1px solid;border-radius:6px;padding:3px 8px}
@@ -228,3 +224,5 @@ footer{padding:12px 16px}
 
 .candidate-notes{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px!important}
 #name-notes{resize:vertical}
+
+#saved-gokaku .candidate-meaning{white-space:pre-wrap;overflow-wrap:anywhere;min-width:140px;max-width:320px}

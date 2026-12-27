@@ -20,7 +20,7 @@ class NamingSheet {
     if(!response.ok){
       if(response.status===401){this.token='';throw Error('Googleに再接続してください。')}
       let detail='';try{detail=(await response.json()).error?.message||''}catch{}
-      const hint=response.status===403?'シートの編集権限とGoogle Sheets APIの有効化を確認してください。':response.status===404?'スプレッドシートIDを確認してください。':'シートのタブ名「nameList」を確認してください。';
+      const hint=response.status===403?'シートの編集権限とGoogle Sheets APIの有効化を確認してください。':response.status===404?'スプレッドシートIDを確認してください。':`シートのタブ名「${range.startsWith("'AddedCharacters'")?'AddedCharacters':'nameList'}」を確認してください。`;
       throw Error(`Google Sheets エラー ${response.status}：${hint}${detail?' 詳細：'+detail:''}`);
     }
     return response.json();
@@ -38,6 +38,23 @@ class NamingSheet {
       records.set(row[0],{id:row[0],surname:row[1],name:row[2],surnameReading:row[3]||'',readings,reading:readings.join('・'),notes:row[8]||'',deleted:deleted==='true'});
     }
     return [...records.values()].filter(v=>!v.deleted);
+  }
+  async loadCharacters() {
+    const {values=[]}=await this.request("'AddedCharacters'!A:D");
+    if(!['character','strokes','readings','updatedAt'].every((v,i)=>values[0]?.[i]===v))throw Error('シート「AddedCharacters」のA1に見出し character・strokes・readings・updatedAt を設定してください。');
+    const records={};
+    for(const [index,row] of values.slice(1).entries()){
+      if(!row.some(v=>String(v).trim()))continue;
+      const character=String(row[0]||'').trim(),strokes=Number(row[1]);
+      const readings=String(row[2]||'').split(/[,，、]/).map(v=>v.trim()).filter(Boolean);
+      if([...character].length!==1||!/^\p{Script=Han}$/u.test(character)||!Number.isInteger(strokes)||strokes<1||strokes>64||!readings.length)throw Error(`AddedCharacters の${index+2}行目を確認してください。漢字1字・1〜64画・読みが必要です。`);
+      records[character]={strokes,readings};
+    }
+    return records;
+  }
+  async appendCharacters(characters) {
+    const values=Object.entries(characters).map(([character,v])=>[character,v.strokes,v.readings.join(','),new Date().toISOString()]);
+    if(values.length)await this.request("'AddedCharacters'!A:D",'POST',{values});
   }
   async append(candidates) {
     if(!candidates.length)return;
