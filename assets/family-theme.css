@@ -67,3 +67,15 @@ body.inspection-page{padding:0;gap:12px}
 .inspection-page .download{background:#eef4f1;border-color:#a9c1b8;color:#285851}
 .inspection-page small{color:var(--green)}
 .inspection-page>header small{color:#c7e2d6}
+.delivery-page>#topbar{width:calc(100% - 24px);max-width:1520px;margin:12px auto 0;padding:14px 18px;border:0;border-radius:10px;background:#173e43;box-shadow:none}
+.delivery-page>#topbar .schedule-title{margin:4px 0 8px;color:#fff;font-family:inherit;font-weight:700;font-size:22px;line-height:1.4;letter-spacing:0}
+.family-page .page-title{background:#173e43;color:#fff;border:0;border-radius:10px;padding:14px 18px}
+.family-page .page-title .page-subtitle{display:block;margin:0 0 4px;color:#c7e2d6;font-family:inherit;font-size:10px;font-weight:700;line-height:1.5;letter-spacing:.14em}
+.family-page .page-title h1{margin:4px 0 8px;color:#fff;font-family:inherit;font-weight:700;font-size:22px;line-height:1.4;letter-spacing:0}
+.delivery-page>#topbar .page-title{padding:0;border-radius:0}
+@media(max-width:600px){
+ .family-page .page-title{padding:12px 14px}
+ .family-page .page-title h1{font-size:20px}
+ .delivery-page>#topbar{padding:12px 14px}
+ .delivery-page>#topbar .schedule-title{font-size:20px}
+}

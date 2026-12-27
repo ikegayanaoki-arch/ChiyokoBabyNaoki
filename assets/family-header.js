@@ -25,7 +25,7 @@
           .portrait { display: block; width: 100px; height: 100px; object-fit: contain; }
           .updated { margin: 6px 0 0; color: #dbede7; font-size: 10px; line-height: 1.6; }
           .eyebrow { margin: 0 0 8px; color: #c7e2d6; font-size: 10px; letter-spacing: .2em; font-weight: 700; }
-          h1 { margin: 0; font: 400 clamp(26px, 3.8vw, 42px)/1.2 Georgia, "Times New Roman", serif; letter-spacing: -.025em; text-wrap: balance; }
+          h1 { margin: 0; font-family: "Helvetica Neue", "Arial", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif; font-size: clamp(26px, 3.8vw, 42px); font-weight: 800; line-height: 1.15; letter-spacing: -.035em; text-wrap: balance; }
           h1 a { color: inherit; text-decoration: none; }
           .intro { margin: 12px 0 0; color: #dbede7; font-size: 12px; }
           .countdown { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border: 1px solid #ffffff60; border-radius: 10px; background: #ffffff10; color: #fff0bd; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -50,8 +50,13 @@
             .caption { width: 100%; font-size: 9px; text-align: center; }
             .days { font-size: 32px; }
             .unit { font-size: 11px; }
-            nav { gap: 6px; margin-top: 10px; }
-            nav a { padding: 6px 10px; font-size: 11px; }
+            nav { grid-column: 1 / -1; flex-wrap: nowrap; gap: 4px; margin-top: 10px; }
+            .brand > div:has(> nav) { display: contents; }
+            .eyebrow, h1, .intro { grid-column: 2; }
+            .profile { grid-column: 1; grid-row: 1 / 4; }
+            .countdown { grid-column: 3; grid-row: 1 / 4; }
+            .brand { row-gap: 0; }
+            nav a { padding: 5px 6px; font-size: 10px; white-space: nowrap; text-align: center; flex: 1 0 auto; }
           }
         </style>
         <header>
@@ -62,7 +67,7 @@
             </div>
             <div>
               <p class="eyebrow">OUR FAMILY NOTEBOOK</p>
-              <h1><a href="${new URL('index.html', base).href}">Chiyoko Baby Delivery Journey</a></h1>
+              <h1><a href="${new URL('index.html', base).href}">Chiyoko&amp;Naoki Baby Delivery Journey</a></h1>
               <p class="intro">Chiyoko&Naoki Babyを迎えるまでの記録とこれからの準備のための忘備録</p>
           <nav aria-label="各ページへ移動">${pages.map(([path, label]) => {
             const url = new URL(path, base);
