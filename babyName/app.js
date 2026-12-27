@@ -8,6 +8,7 @@ const clean = s => s.replace(/[\s　]/gu,'');
 function read(key,fallback){try{return JSON.parse(localStorage.getItem('naming-'+key))??fallback}catch{return fallback}}
 function save(key,value){try{localStorage.setItem('naming-'+key,JSON.stringify(value));return true}catch{$('error').textContent='ブラウザの保存領域を使えません。保存は反映されません。';return false}}
 function selectedUser(){return $('user-name').value==='C'?'C':'N'}
+function userLabel(user){return ({N:'Papa',C:'Mama'})[user]||user||'未設定'}
 const savedUserName=read('user-name','N');
 $('user-name').value=['N','C'].includes(savedUserName)?savedUserName:'N';
 $('user-name').onchange=()=>{save('user-name',selectedUser());renderBookmarks()};
@@ -91,12 +92,15 @@ function candidateReadings(candidate){
   return [...new Set(values.flatMap(value=>value.split(/[,，、・\n]+/)).map(value=>value.trim()).filter(Boolean))];
 }
 function renderBookmarks(){
+  for(const id of ['user-panel','user-name','bookmarks-panel'])$(id).dataset.user=selectedUser();
+  $('bookmarks-panel').querySelector('h2').textContent=`${userLabel(selectedUser())}が保存した名前候補の編集`;
   renderSavedGokaku();$('export-bookmarks').disabled=bookmarks.length===0;
   const root=$('bookmarks');root.replaceChildren();
   if(!bookmarks.some(v=>v.proposedBy===selectedUser()))return;
   bookmarks.forEach((v,i)=>{
     if(v.proposedBy!==selectedUser())return;
     const row=element('div',undefined,'saved'),info=element('div',undefined,'saved-info');
+    row.dataset.user=v.proposedBy;
     info.append(element('strong',v.surname+' '+v.name),element('p',[v.surnameReading,candidateReadings(v).join('・')].filter(Boolean).join(' ')));
     if(v.notes)info.append(element('p',v.notes,'candidate-notes'));
     const open=element('button','表示','secondary');
@@ -128,8 +132,9 @@ function renderSavedGokaku(){
   const body=element('tbody'),dict=dictionary();
   for(const candidate of bookmarks){
     const row=element('tr'),name=element('th');name.scope='row';
+    row.dataset.user=candidate.proposedBy;
     name.append(element('strong',candidate.surname+' '+candidate.name),element('small',[candidate.surnameReading,candidateReadings(candidate).join('・')].filter(Boolean).join(' ')));
-    const proposer=element('td'),badge=element('span',candidate.proposedBy||'未設定','proposer-badge');
+    const proposer=element('td'),badge=element('span',userLabel(candidate.proposedBy),'proposer-badge');
     if(['N','C'].includes(candidate.proposedBy))badge.dataset.user=candidate.proposedBy;
     proposer.append(badge);row.append(name,element('td',candidate.notes||'','candidate-meaning'),proposer);
     const missing=[...new Set([...candidate.surname,...candidate.name].filter(c=>!dict[c]))];
@@ -324,7 +329,7 @@ function applyGokakuDescriptions(){
   $('name-panel').classList.toggle('hide-gokaku-descriptions',!$('show-gokaku-descriptions').checked);
   scheduleResultFit();
 }
-$('show-gokaku-descriptions').checked=read('show-gokaku-descriptions',true)!==false;
+$('show-gokaku-descriptions').checked=false;
 $('show-gokaku-descriptions').onchange=()=>{
   applyGokakuDescriptions();
   save('show-gokaku-descriptions',$('show-gokaku-descriptions').checked);
