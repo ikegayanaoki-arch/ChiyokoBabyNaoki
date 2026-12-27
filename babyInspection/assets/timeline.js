@@ -1,4 +1,22 @@
 'use strict';
+// Measure the actual text so long titles also fit narrow phone cards.
+const mobileTitles=document.querySelectorAll('.day-card .day-heading time,.day-card .thumb>span');
+const mobileTitleQuery=window.matchMedia('(max-width:600px)');
+function fitMobileTitles(){
+ mobileTitles.forEach(title=>{
+  title.style.removeProperty('font-size');
+  if(!mobileTitleQuery.matches||!title.clientWidth)return;
+  const baseSize=parseFloat(getComputedStyle(title).fontSize);
+  if(title.scrollWidth>title.clientWidth){
+   title.style.fontSize=`${Math.floor(baseSize*title.clientWidth/title.scrollWidth*100)/100}px`;
+  }
+ });
+}
+const titleResizeObserver=new ResizeObserver(fitMobileTitles);
+document.querySelectorAll('.day-card').forEach(card=>titleResizeObserver.observe(card));
+mobileTitleQuery.addEventListener('change',fitMobileTitles);
+document.fonts.ready.then(fitMobileTitles);
+fitMobileTitles();
 const days=JSON.parse(document.querySelector('#video-data').textContent);
 const viewer=document.querySelector('#viewer'),movies=document.querySelector('#viewer-movies'),play=document.querySelector('#viewer-play'),seek=document.querySelector('#viewer-seek'),speed=document.querySelector('#viewer-speed'),mute=document.querySelector('#viewer-mute'),status=document.querySelector('#viewer-status');
 let videos=[],running=false,generation=0;
