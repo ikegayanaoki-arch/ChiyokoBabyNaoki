@@ -238,7 +238,7 @@ footer{padding:12px 16px}
 .proposer-badge{display:inline-block;min-width:2.5em;padding:4px 10px;text-align:center;border:2px solid #a8b3ae;border-radius:8px;font-weight:bold;background:#f4f6f5;color:#52635c}
 [data-user="N"],#user-name option[value="N"]{--user-ink:#24568a;--user-border:#6b9bcb;--user-bg:#edf5ff}
 [data-user="C"],#user-name option[value="C"]{--user-ink:#a03b48;--user-border:#cf7f8b;--user-bg:#fff0f2}
-.proposer-badge[data-user],#user-name[data-user],#user-name option,.saved[data-user]{color:var(--user-ink);border-color:var(--user-border);background:var(--user-bg)}
-#user-panel[data-user],#bookmarks-panel[data-user]{border-color:var(--user-border)}
-#user-panel[data-user] h2,#bookmarks-panel[data-user] h2{color:var(--user-ink);background:var(--user-bg);padding:8px 12px;border-radius:8px}
+.proposer-badge[data-user],#user-name[data-user],#user-name option{color:var(--user-ink);border-color:var(--user-border);background:var(--user-bg)}
+#user-panel[data-user]{border-color:var(--user-border)}
+#user-panel[data-user] h2{color:var(--user-ink);background:var(--user-bg);padding:8px 12px;border-radius:8px}
 #saved-gokaku tr[data-user="N"]>*,#saved-gokaku tr[data-user="C"]>*{background:var(--user-bg)}
