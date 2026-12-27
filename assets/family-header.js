@@ -5,6 +5,7 @@
     ['babyInspection/index.html', '記録'],
     ['babyName/index.html', '名づけ'],
     ['babyDeliverySchedule/index.html', '出産準備'],
+    ['https://calendar.google.com/', 'カレンダー'],
   ];
   const japanDate = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric',
@@ -65,7 +66,8 @@
               <p class="intro">Chiyoko&Naoki Babyを迎えるまでの記録とこれからの準備のための忘備録</p>
           <nav aria-label="各ページへ移動">${pages.map(([path, label]) => {
             const url = new URL(path, base);
-            return `<a href="${url.href}"${url.pathname === current ? ' aria-current="page"' : ''}>${label}</a>`;
+            const external = url.origin !== base.origin;
+            return `<a href="${url.href}"${external ? ' target="_blank" rel="noopener noreferrer"' : url.pathname === current ? ' aria-current="page"' : ''}>${label}</a>`;
           }).join('')}</nav>
             </div>
             <div class="countdown" role="timer" aria-live="off">
@@ -76,8 +78,24 @@
 
         </header>`;
       const time = root.querySelector('time');
-      time.dateTime = this.dataset.updated || '';
-      time.textContent = this.dataset.updatedLabel || '';
+      const showUpdated = (value) => {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return;
+        const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+        }).formatToParts(date).map(part => [part.type, part.value]));
+        time.dateTime = date.toISOString();
+        time.textContent = `${parts.year}/${parts.month}/${parts.day} ${parts.hour}:${parts.minute} JST`;
+      };
+      showUpdated(document.lastModified);
+      fetch(new URL('assets/last-updated.json', base), { cache: 'no-store' })
+        .then(response => {
+          if (!response.ok) throw new Error('Timestamp unavailable');
+          return response.json();
+        })
+        .then(data => showUpdated(data.updated))
+        .catch(() => {});
       const update = () => {
         const parts = Object.fromEntries(japanDate.formatToParts(new Date()).map(p => [p.type, p.value]));
         const today = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));

@@ -31,6 +31,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Generate last updated timestamp
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          updated = subprocess.check_output(
+              ['git', 'log', '-1', '--format=%cI'], text=True
+          ).strip()
+          Path('assets/last-updated.json').write_text(
+              json.dumps({'updated': updated}) + '\n', encoding='utf-8'
+          )
+          PY
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
