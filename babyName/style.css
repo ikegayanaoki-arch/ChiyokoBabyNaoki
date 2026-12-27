@@ -204,3 +204,13 @@ footer{padding:12px 16px}
 #name-panel.hide-gokaku-descriptions .tile small,
 #name-panel.hide-gokaku-descriptions .gokaku-guide .tiles,
 #name-panel.hide-gokaku-descriptions .gokaku-guide .tiles + .hint{display:none}
+
+/* Keep the three main tasks in a single top-to-bottom reading order. */
+.first-page{height:auto;min-height:0}
+.first-page>.primary-panels{display:grid;grid-template-columns:minmax(0,1fr);flex:none;overflow:visible}
+.primary-panels>.panel{height:auto;max-height:none;overflow:visible;grid-column:auto}
+#name-panel{overflow:visible!important}
+#name-panel #result{flex:none;overflow:visible;min-height:0}
+#combination-results{max-height:55vh}
+#characters{max-height:55vh;flex:none;overflow:auto}
+#settings-panel p,#settings-panel li{font-size:.9rem;line-height:1.9}

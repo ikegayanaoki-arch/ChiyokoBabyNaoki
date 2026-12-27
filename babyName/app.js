@@ -230,13 +230,13 @@ $('fortune-filter').onchange=refreshCombinations;
 $('name-length').onchange=()=>{selectedNameCharacters=[...clean($('given').value)].slice(0,Number($('name-length').value));refreshCombinations();search()};
 $('strokes').onchange=search;
 $('strokes-second').onchange=search;
-$('surname').value=read('surname','');
-$('surname-reading').value=read('surname-reading','');
+$('surname').value=read('surname','池谷')||'池谷';
+$('surname-reading').value=read('surname-reading','いけがや')||'いけがや';
 syncFortuneEditor();
 $('surname-form').onsubmit=e=>{e.preventDefault();const val=clean($('surname').value);if(!val)return;$('surname').value=val;const reading=$('surname-reading').value.trim();$('surname-reading').value=reading;const surnameSaved=save('surname',val),readingSaved=save('surname-reading',reading);if(surnameSaved&&readingSaved)$('saved-status').textContent='苗字「'+val+'」'+(reading?'（'+reading+'）':'')+'を保存しました。';refreshCombinations();if($('given').value)render()};
 $('surname-reading').oninput=()=>{$('saved-status').textContent='保存ボタンで苗字と読み仮名を登録してください。'};
 $('search-form').onsubmit=e=>{e.preventDefault();search()};$('calculate').onclick=render;$('given').oninput=()=>{selectedNameCharacters=[...clean($('given').value)];search();if($('given').value)render();else{showGokakuGuide();$('error').textContent=''}};$('surname').oninput=()=>{$('saved-status').textContent='保存ボタンで苗字を登録してください。';refreshCombinations();if($('given').value)render()};$('name-reading').oninput=()=>{if($('given').value)render()};$('clear').onclick=()=>{selectedNameCharacters=[];search();$('given').value='';$('name-reading').value='';showGokakuGuide();$('error').textContent=''};
-$('bookmark').onclick=async()=>{const v=render();if(!v)return;if(bookmarks.some(b=>b.surname===v.surname&&b.name===v.name&&b.reading===v.reading&&(b.surnameReading||'')===v.surnameReading))return;const candidate={id:crypto.randomUUID(),surname:v.surname,surnameReading:v.surnameReading,name:v.name,reading:v.reading,readings:candidateReadings(v)};try{await persistCandidate(candidate,[...bookmarks,candidate])}catch(e){$('error').textContent=e.message}};
+$('bookmark').onclick=async()=>{const v=render();if(!v)return;try{if(sharedMode&&(!sharedSheet||Date.now()>=sharedSheet.expires))await connectSharing()}catch(e){$('error').textContent=e.message;return}if(bookmarks.some(b=>b.surname===v.surname&&b.name===v.name&&b.reading===v.reading&&(b.surnameReading||'')===v.surnameReading))return;const candidate={id:crypto.randomUUID(),surname:v.surname,surnameReading:v.surnameReading,name:v.name,reading:v.reading,readings:candidateReadings(v)};try{await persistCandidate(candidate,[...bookmarks,candidate])}catch(e){$('error').textContent=e.message}};
 $('save-table').onclick=()=>{
   const next={};
   for(const line of $('fortune-table').value.split('\n').filter(x=>x.trim())){
@@ -262,10 +262,10 @@ $('custom-form').onsubmit=e=>{e.preventDefault();const c=$('custom-char').value.
 search();renderBookmarks();refreshCombinations();
 
 const panelToggles=[...document.querySelectorAll('[data-panel]')];
-let panelVisibility=read('panel-visibility',{});
+let panelVisibility={...read('panel-visibility',{}),'surname-panel':false,'combinations-panel':false,'search-panel':false};
 function applyPanelVisibility(){
   for(const toggle of panelToggles){
-    const visible=panelVisibility[toggle.dataset.panel]!==false;
+    const visible=panelVisibility[toggle.dataset.panel]??!['surname-panel','combinations-panel','search-panel'].includes(toggle.dataset.panel);
     toggle.checked=visible;$(toggle.dataset.panel).hidden=!visible;
   }
   for(const group of document.querySelectorAll('.primary-panels,.utility-panels')){
@@ -278,7 +278,7 @@ for(const toggle of panelToggles)toggle.onchange=()=>{
   panelVisibility[toggle.dataset.panel]=toggle.checked;
   applyPanelVisibility();save('panel-visibility',panelVisibility);
 };
-$('show-all-panels').onclick=()=>{panelVisibility={};applyPanelVisibility();save('panel-visibility',panelVisibility)};
+$('show-all-panels').onclick=()=>{panelVisibility=Object.fromEntries(panelToggles.map(toggle=>[toggle.dataset.panel,true]));applyPanelVisibility();save('panel-visibility',panelVisibility)};
 applyPanelVisibility();
 
 // Fit the complete five-grid result to the space left below the name controls.
@@ -329,7 +329,7 @@ function sharingUI(message){
   if(message)$('sharing-status').textContent=message;
   $('sharing-refresh').disabled=$('sharing-import').disabled=!sharedSheet||sharingBusy;
   $('sharing-connect-main').disabled=$('sharing-connect').disabled=$('sharing-save').disabled=$('sharing-disconnect').disabled=$('sharing-local').disabled=sharingBusy;
-  $('bookmark').disabled=sharingBusy||(sharedMode&&!sharedSheet);
+  $('bookmark').disabled=sharingBusy;
   for(const button of $('bookmarks').querySelectorAll('button'))button.disabled=sharingBusy||(sharedMode&&!sharedSheet);
 }
 async function sharingTask(action){
@@ -353,11 +353,12 @@ $('sharing-save').onclick=()=>{
   const config={clientId,spreadsheetId};if(!save('sharing-config',config))return;
   sharingConfig=config;sharedMode=true;sharedSheet=null;bookmarks=[];renderBookmarks();sharingUI('設定を保存しました。「Googleに接続」を押してください。');
 };
-$('sharing-connect').onclick=async()=>{
-  if(!sharingConfig){sharingUI('先に共有設定を保存してください。');return}
+async function connectSharing(){
+  if(!sharingConfig)throw Error('先に共有設定を保存してください。');
   const sheet=new NamingSheet(sharingConfig.clientId,sharingConfig.spreadsheetId);
-  try{await sharingTask(async()=>{await sheet.authorize();const rows=await sheet.load();sharedSheet=sheet;sharedMode=true;bookmarks=rows;renderBookmarks()})}catch{};
-};
+  await sharingTask(async()=>{await sheet.authorize();const rows=await sheet.load();sharedSheet=sheet;sharedMode=true;bookmarks=rows;renderBookmarks()});
+}
+$('sharing-connect').onclick=async()=>{try{await connectSharing()}catch(e){sharingUI(e.message)}};
 $('sharing-connect-main').onclick=()=>$('sharing-connect').click();
 $('sharing-refresh').onclick=async()=>{try{await sharingTask(async()=>{bookmarks=await sharedSheet.load();renderBookmarks()})}catch{}};
 $('sharing-import').onclick=async()=>{
