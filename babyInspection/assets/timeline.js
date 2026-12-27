@@ -1,22 +1,35 @@
 'use strict';
-// Measure the actual text so long titles also fit narrow phone cards.
-const mobileTitles=document.querySelectorAll('.day-card .day-heading time,.day-card .thumb>span');
-const mobileTitleQuery=window.matchMedia('(max-width:600px)');
+// Fit titles after layout, font loading, rotation, and browser restoration.
+const mobileTitles=document.querySelectorAll('.page-title h1,.day-card .day-heading time,.day-card .thumb>span');
+const mobileTitleQuery=window.matchMedia('(max-width:850px)');
 function fitMobileTitles(){
  mobileTitles.forEach(title=>{
   title.style.removeProperty('font-size');
   if(!mobileTitleQuery.matches||!title.clientWidth)return;
   const baseSize=parseFloat(getComputedStyle(title).fontSize);
-  if(title.scrollWidth>title.clientWidth){
-   title.style.fontSize=`${Math.floor(baseSize*title.clientWidth/title.scrollWidth*100)/100}px`;
+  // Verify each adjustment: font metrics and browser minimum sizes vary.
+  let size=baseSize;
+  for(let attempt=0;attempt<8&&title.scrollWidth>title.clientWidth;attempt++){
+   size=Math.max(1,Math.min(size-0.25,size*(title.clientWidth-1)/title.scrollWidth));
+   title.style.fontSize=`${size}px`;
   }
  });
 }
-const titleResizeObserver=new ResizeObserver(fitMobileTitles);
-document.querySelectorAll('.day-card').forEach(card=>titleResizeObserver.observe(card));
-mobileTitleQuery.addEventListener('change',fitMobileTitles);
-document.fonts.ready.then(fitMobileTitles);
-fitMobileTitles();
+let titleFitFrame;
+function scheduleTitleFit(){
+ cancelAnimationFrame(titleFitFrame);
+ titleFitFrame=requestAnimationFrame(fitMobileTitles);
+}
+if('ResizeObserver' in window){
+ const titleResizeObserver=new ResizeObserver(scheduleTitleFit);
+ document.querySelectorAll('.day-card,.page-title').forEach(card=>titleResizeObserver.observe(card));
+}
+window.addEventListener('resize',scheduleTitleFit);
+window.addEventListener('pageshow',scheduleTitleFit);
+if(mobileTitleQuery.addEventListener)mobileTitleQuery.addEventListener('change',scheduleTitleFit);
+else mobileTitleQuery.addListener(scheduleTitleFit);
+if(document.fonts)document.fonts.ready.then(scheduleTitleFit);
+scheduleTitleFit();
 const days=JSON.parse(document.querySelector('#video-data').textContent);
 const viewer=document.querySelector('#viewer'),movies=document.querySelector('#viewer-movies'),play=document.querySelector('#viewer-play'),seek=document.querySelector('#viewer-seek'),speed=document.querySelector('#viewer-speed'),mute=document.querySelector('#viewer-mute'),status=document.querySelector('#viewer-status');
 let videos=[],running=false,generation=0;

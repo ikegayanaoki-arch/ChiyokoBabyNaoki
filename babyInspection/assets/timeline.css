@@ -91,8 +91,11 @@ body{height:auto;min-height:100dvh}main{display:block;flex:1}.timeline{display:g
 /* Fill early photo cards while keeping image proportions. */
 .photo-record-day .day-card .thumb img{object-fit:cover;object-position:center}
 
-/* Keep mobile video and image list titles on one line. */
-@media(max-width:600px){
- .day-card .day-heading time{display:block;flex:0 0 100%;min-width:0;font-size:13px;white-space:nowrap}
- .day-card .thumb>span{font-size:10px;white-space:nowrap;overflow-wrap:normal}
+/* Keep the page and archive titles on one line across phone sizes. */
+@media(max-width:850px){
+ .inspection-page .page-title h1{font-size:20px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .day-card .day-heading{flex-wrap:wrap}
+ .day-card .day-heading time{display:block;flex:0 0 100%;width:100%;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .day-card .thumb>span{min-width:0;font-size:10px;white-space:nowrap;overflow-wrap:normal;overflow:hidden;text-overflow:ellipsis}
+ .inspection-page .page-title h1,.day-card .day-heading time,.day-card .thumb>span{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 }
