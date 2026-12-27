@@ -242,3 +242,28 @@ footer{padding:12px 16px}
 #user-panel[data-user]{border-color:var(--user-border)}
 #user-panel[data-user] h2{color:var(--user-ink);background:var(--user-bg);padding:8px 12px;border-radius:8px}
 #saved-gokaku tr[data-user="N"]>*,#saved-gokaku tr[data-user="C"]>*{background:var(--user-bg)}
+
+.pdf-export-actions{margin-bottom:12px}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+  html,body.family-page{background:white!important;color:#193c38!important;margin:0!important;padding:0!important}
+  body>*:not(main),main>.first-page,main>footer{display:none!important}
+  body main{display:block!important;width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
+  main>.utility-panels{display:block!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;overflow:visible!important}
+  .utility-panels>*:not(#saved-gokaku-panel){display:none!important}
+  #saved-gokaku-panel{display:block!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;overflow:visible!important}
+  #saved-gokaku-panel h2{margin:0 0 5mm;font-size:16pt}
+  #saved-gokaku-panel .pdf-export-actions{display:none!important}
+  #saved-gokaku{overflow:visible!important}
+  #saved-gokaku table{width:100%;table-layout:fixed;font-size:9pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #saved-gokaku th,#saved-gokaku td{padding:3mm 2mm;white-space:normal;overflow-wrap:anywhere}
+  #saved-gokaku thead{display:table-header-group}
+  #saved-gokaku thead th{position:static}
+  #saved-gokaku tr{break-inside:avoid;page-break-inside:avoid}
+  #saved-gokaku th:first-child{width:23%}
+  #saved-gokaku th:nth-child(2){width:25%}
+  #saved-gokaku th:nth-child(3){width:9%}
+  #saved-gokaku .candidate-meaning{min-width:0;max-width:none}
+  #saved-gokaku tbody th>strong{font-size:20pt}
+  #saved-gokaku .proposer-badge{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}

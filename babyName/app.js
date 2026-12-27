@@ -124,6 +124,7 @@ function renderBookmarks(){
   });
 }
 function renderSavedGokaku(){
+  $('export-names-pdf').disabled=bookmarks.length===0;
   const root=$('saved-gokaku');root.replaceChildren();
   if(!bookmarks.length)return;
   const table=element('table'),head=element('thead'),header=element('tr');
@@ -379,3 +380,5 @@ async function connectSharing(){
 }
 $('sharing-connect-main').onclick=async()=>{try{await connectSharing()}catch(e){sharingUI(e.message)}};
 sharingUI();
+
+$('export-names-pdf').onclick=()=>{if(bookmarks.length){renderSavedGokaku();window.print()}};
