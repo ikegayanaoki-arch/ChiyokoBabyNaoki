@@ -1,0 +1,36 @@
+/* Match the shared family pages while retaining the income tables and controls. */
+.salary-page * { box-sizing: border-box; }
+.salary-page main { max-width: 1520px; padding: 12px 12px 40px; }
+.salary-page .top { gap: 16px; }
+.salary-page .top button { flex-shrink: 0; }
+.salary-page h2 { margin: 28px 0 16px; padding-bottom: 10px; border-bottom: 2px solid #c9ded6; font-size: 20px; line-height: 1.4; }
+.salary-page h3 { margin: 18px 0 8px; font-size: 18px; }
+.salary-page .card { border-color: var(--line); color: var(--ink); }
+.salary-page .card strong { color: var(--green); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.salary-page .scroll { border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.salary-page .scroll table { border: 0; }
+.salary-page th { background: #eaf1ee; color: #365553; }
+.salary-page tfoot { background: #eef4f1; }
+.salary-page .section-toggle > summary { padding: 4px 0; }
+.salary-page .section-toggle > summary h2 { border: 0; padding: 0; }
+.salary-page .settings { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+.salary-page label { min-width: 0; }
+.salary-page .settings input { max-width: 100%; }
+.salary-page .legend { flex-wrap: wrap; gap: 8px 20px; }
+.salary-page .warn { background: #fff6e7; border-left: 4px solid #c38b38; }
+@media (max-width: 600px) {
+  .salary-page main { padding: 12px 12px 24px; }
+  .salary-page .top { align-items: flex-start; }
+  .salary-page .top button { padding: 6px 10px; font-size: 13px; }
+  .salary-page .cards { grid-template-columns: 1fr; gap: 8px; }
+  .salary-page .card { margin: 0; padding: 14px; }
+  .salary-page .card strong { margin-top: 6px; font-size: 23px; }
+  .salary-page .panel { padding: 14px; }
+}
+@media print {
+  .salary-page family-header { display: none; }
+  .salary-page main { padding: 0; max-width: none; }
+  .salary-page .page-title { background: #fff; color: var(--ink); padding: 0; }
+  .salary-page .page-title h1 { color: var(--ink); }
+  .salary-page .scroll { overflow: visible; }
+}

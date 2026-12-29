@@ -5,6 +5,7 @@
     ['babyInspection/index.html', '記録'],
     ['babyName/index.html', '名づけ'],
     ['babyDeliverySchedule/index.html', '出産準備'],
+    ['salary/parental_leave_payments.html', '給与・育休給付'],
     ['https://calendar.google.com/', 'カレンダー'],
   ];
   const japanDate = new Intl.DateTimeFormat('en-US', {
@@ -50,7 +51,7 @@
             .caption { width: 100%; font-size: 9px; text-align: center; }
             .days { font-size: 32px; }
             .unit { font-size: 11px; }
-            nav { grid-column: 1 / -1; flex-wrap: nowrap; gap: 4px; margin-top: 10px; }
+            nav { grid-column: 1 / -1; flex-wrap: nowrap; overflow-x: auto; gap: 4px; margin-top: 10px; }
             .brand > div:has(> nav) { display: contents; }
             .eyebrow, h1, .intro { grid-column: 2; }
             .profile { grid-column: 1; grid-row: 1 / 4; }
