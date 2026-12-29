@@ -5,8 +5,8 @@
     ['babyInspection/index.html', '記録'],
     ['babyName/index.html', '名づけ'],
     ['babyDeliverySchedule/index.html', '出産準備'],
-    ['salary/parental_leave_payments.html', '給与・育休給付'],
-    ['https://calendar.google.com/', 'カレンダー'],
+    ['salary/parental_leave_payments.html', '給与'],
+    ['calendar/index.html', 'カレンダー'],
   ];
   const japanDate = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric',
@@ -33,7 +33,7 @@
           .caption { display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: #fff0bd; text-align: right; white-space: nowrap; }
           .days { font-size: 44px; font-weight: 700; }
           .unit { align-self: flex-end; padding-bottom: 5px; font-size: 14px; }
-          nav { grid-column: 1 / -1; min-width: 0; display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+          nav { min-width: 0; display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
           nav a { padding: 6px 14px; border: 1px solid #ffffff30; border-radius: 7px; background: #ffffff18; color: #e9f5f0; font-size: 12px; text-decoration: none; }
           nav a:hover { background: #ffffff30; }
           nav a[aria-current="page"] { background: #e5f4eb; border-color: #e5f4eb; color: #21674e; }
@@ -51,7 +51,7 @@
             .caption { width: 100%; font-size: 9px; text-align: center; }
             .days { font-size: 32px; }
             .unit { font-size: 11px; }
-            nav { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+            nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
             .brand-copy { display: contents; }
             .eyebrow, h1, .intro { grid-column: 2; }
             .profile { grid-column: 1; grid-row: 1 / 4; }
@@ -76,13 +76,12 @@
               <span class="caption"><span class="label">出産予定日まで</span><span class="prefix">あと</span></span>
               <strong class="days">—</strong><span class="unit">日</span>
             </div>
+          </div>
           <nav aria-label="各ページへ移動">${pages.map(([path, label]) => {
             const url = new URL(path, base);
             const external = url.origin !== base.origin;
             return `<a href="${url.href}"${external ? ' target="_blank" rel="noopener noreferrer"' : url.pathname === current ? ' aria-current="page"' : ''}>${label}</a>`;
           }).join('')}</nav>
-          </div>
-
         </header>`;
       const time = root.querySelector('time');
       const showUpdated = (value) => {

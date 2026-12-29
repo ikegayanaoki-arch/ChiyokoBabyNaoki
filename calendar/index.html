@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>カレンダーの使い方</title>
+  <link rel="icon" type="image/png" href="../kamura-family-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png?v=3">
+  <script src="../assets/family-header.js?v=20261229-nav-1" defer></script>
+  <link rel="stylesheet" href="../assets/family-theme.css">
+  <link rel="stylesheet" href="guide.css">
+  <style>
+    * { box-sizing: border-box; }
+    main { max-width: 1120px; margin: auto; padding: 12px 20px 40px; }
+    .calendar-page .page-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .calendar-page .title-copy { min-width: 0; }
+    .calendar-page .calendar-link { flex-shrink: 0; padding: 10px 14px; border: 1px solid #c9ded6; border-radius: 8px; background: #e5f4eb; color: #21674e; cursor: pointer; font-size: 14px; font-weight: 700; text-align: center; text-decoration: none; }
+    .calendar-page .calendar-link:hover { background: #cfe6d8; }
+    .calendar-page .calendar-link:active { transform: translateY(1px); }
+    @media (max-width: 600px) {
+      main { padding: 12px 12px 24px; }
+      .calendar-page .page-title { gap: 10px; }
+      .calendar-page .calendar-link { flex-shrink: 1; max-width: 45%; padding: 8px 10px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body class="family-page calendar-page">
+  <family-header></family-header>
+  <main>
+    <header class="page-title">
+      <div class="title-copy">
+        <span class="page-subtitle">CALENDAR GUIDE</span>
+        <h1>カレンダーの使い方</h1>
+      </div>
+      <a class="calendar-link" href="https://calendar.google.com/" target="_blank" rel="noopener noreferrer">Googleカレンダーを開く ↗</a>
+    </header>
+    <div class="calendar-guide">
+<div class="chips"><span class="chip chip-naoki">[N] 直樹</span><span class="chip chip-chiyoko">[C] 智陽子</span></div>
+<section><h2>1. 育児記録</h2><p>LINE Botに普通の文章を送ると、共有の育児記録カレンダーに予定が登録されます。</p>
+<table><thead><tr><th>LINEで送る内容</th><th>登録内容</th></tr></thead><tbody>
+<tr><td><code>ミルク100ml</code></td><td>ミルク100ml</td></tr>
+<tr><td><code>おむつ交換</code></td><td>おむつ交換</td></tr>
+<tr><td><code>昼寝開始</code></td><td>昼寝開始</td></tr>
+<tr><td><code>起床</code></td><td>起床</td></tr></tbody></table>
+<p>送信した日時から1分間の予定が作成され、タイトルに登録者の [N] または [C] が自動で付きます。</p>
+<div class="note">使用できる絵文字: 🍼💩💦😴</div>
+</section>
+<section><h2>2. ToDoの登録</h2><p><code>todo</code> の後ろに半角スペースを入れて、タスク名を送ります。</p>
+<table><thead><tr><th>LINEで送る内容</th><th>登録内容</th></tr></thead><tbody>
+<tr><td><code>todo おむつ購入</code></td><td>期限なし。送信日の終日予定</td></tr>
+<tr><td><code>todo 1/10 書類提出</code></td><td>期限1月10日。指定日の終日予定</td></tr>
+<tr><td><code>todo 2027/1/10 書類提出</code></td><td>期限2027年1月10日</td></tr>
+<tr><td><code>todo 2027-01-10 書類提出</code></td><td>同上（ハイフン形式も可）</td></tr>
+</tbody></table><p class="small">年を省略すると、送信日以降で最も近い該当日になります。すべてToDo用の共有カレンダーに終日予定として登録されます。期限が過ぎても完了・削除するまでは未完了一覧に残ります。</p></section>
+<section><h2>3. ToDoの一覧と履歴</h2>
+<table><thead><tr><th>LINEコマンド</th><th>動作</th></tr></thead><tbody><tr><td><code>ls</code> / <code>list</code></td><td>未完了の共有ToDo一覧</td></tr><tr><td><code>hs</code> / <code>history</code></td><td>完了履歴</td></tr><tr><td><code>cancel</code></td><td>編集を中止</td></tr></tbody></table>
+<div class="example" aria-label="LINEの表示イメージ"><div class="sent">ls</div><div class="bubble"><strong>夫婦共有ToDo</strong><div class="small">未完了 3件 ・ 1/1ページ</div><div class="task"><span></span><span class="small">タスク</span><span class="small">期限</span><span></span><span></span></div><div class="task"><span class="green">☐</span><span>[N] 書類提出</span><span>1/10</span><span class="blue">✎</span><span class="red">🗑</span></div><div class="task"><span class="green">☐</span><span>[C] 入院準備</span><span>1/15</span><span class="blue">✎</span><span class="red">🗑</span></div><div class="task"><span class="green">☐</span><span>[N] おむつ購入</span><span>—</span><span class="blue">✎</span><span class="red">🗑</span></div><p class="small">更新・完了履歴</p></div><div class="small">画面イメージ（実際のボタンではありません）</div></div>
+<p class="small">期限順に表示され、期限なしは最後。期限超過は赤字。1ページ15件で、「前へ」「次へ」「更新」で切り替えます。</p></section>
+<section><h2>4. ToDoの完了・編集・削除</h2><table><thead><tr><th>操作</th><th>動作</th></tr></thead><tbody>
+<tr><td>☐ チェック</td><td>完了。カレンダーのタイトル先頭が✅になり、色がグレーに変わります。</td></tr>
+<tr><td>✎ 編集</td><td>編集メニューから「内容変更」または「期限変更」を選択。</td></tr>
+<tr><td>🗑 削除</td><td>確認後、Googleカレンダーから削除。</td></tr>
+<tr><td>↶ 完了取消</td><td><code>hs</code> の履歴から未完了に戻す。</td></tr>
+<tr><td>更新</td><td>最新の一覧を表示。</td></tr></tbody></table>
+<h3>タスク名を変える</h3><p>✎ →「内容変更」を押し、15分以内に <code>変更 おむつを2袋購入</code> と送ります。中止は <code>cancel</code>。</p>
+<h3>期限を変える・解除する</h3><p>✎ →「期限変更」で日付を選択、または「期限なしにする」を選択。期限解除時は元の登録日の終日予定に戻ります。</p>
+<p class="small">完了・編集・削除後は、新しい一覧が返信されます。古い一覧は自動更新されないので、最新の一覧から操作してください。登録者は変更されません。完了者・完了日時はカレンダーの説明欄に記録されます。</p></section>
+<section><h2>5. Googleカレンダーから直接操作</h2><p>ToDo用の共有カレンダーを選び、通常の予定を終日で登録するだけで、次回の <code>ls</code> に反映されます。</p>
+<table><thead><tr><th>操作</th><th>LINEでの扱い</th></tr></thead><tbody><tr><td>タイトル <code>[N] おむつ購入</code></td><td>[N] の新規タスク。予定日が期限。</td></tr><tr><td>タイトル・日付を変更</td><td>タスク名・期限に反映。</td></tr><tr><td>タイトル先頭に✅</td><td>完了扱い（色・完了者・日時の自動変更なし）。</td></tr><tr><td>予定を削除</td><td>一覧から削除。</td></tr></tbody></table>
+<div class="note">直接登録する予定は [N] または [C] を付けると登録者を識別できます。未設定なら [?] と表示される場合があります。完了・取消はLINEのボタンから行うのがおすすめです。繰り返し予定は対象外です。</div>
+<p class="related"><a href="https://calendar.google.com/">Googleカレンダーを開く</a></p></section>
+
+
+    </div>
+  </main>
+</body>
+</html>

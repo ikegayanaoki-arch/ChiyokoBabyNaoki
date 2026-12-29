@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LINE Bot 使い方マニュアル</title>
+<style>
+:root{color-scheme:light;--ink:#20302c;--muted:#526861;--accent:#14734d;--line:#dce7e1;--soft:#eef7f1}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:var(--ink);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:820px;margin:0 auto;padding:28px 18px 44px}header{margin-bottom:20px}h1{font-size:clamp(25px,5vw,36px);line-height:1.24;letter-spacing:-.035em;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:16px;margin:20px 0 7px}p{margin:6px 0 12px}.sub{color:var(--muted)}section{background:white;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}th{font-weight:650;background:var(--soft);color:#214f3b}td:first-child{width:45%}tr:last-child td{border-bottom:0}code{font-family:ui-monospace,Menlo,monospace;background:var(--soft);padding:2px 5px;border-radius:4px;color:#145b3f;overflow-wrap:anywhere}.note{background:var(--soft);border-left:4px solid var(--accent);padding:10px 12px;margin:12px 0 0;font-size:14px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip{border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:14px}.label{color:var(--accent);font-weight:700}.example{background:#e3edf7;border-radius:12px;padding:12px;margin-top:12px}.bubble{background:white;border-radius:9px;padding:12px;margin-top:8px}.sent{width:max-content;max-width:100%;margin-left:auto;background:#c7ebb6;border-radius:8px;padding:5px 12px}.task{display:grid;grid-template-columns:24px minmax(0,1fr) 56px 24px 24px;align-items:center;gap:4px;font-size:13px;padding:9px 0;border-bottom:1px solid var(--line)}.task span:last-child{text-align:center}.green{color:#14734d}.blue{color:#195bb1}.red{color:#bc2626}.related{display:flex;gap:10px;flex-wrap:wrap}.related a{color:#145b3f}.small{font-size:13px;color:var(--muted)}footer{color:var(--muted);font-size:13px;padding:8px 0}@media(max-width:480px){main{padding:16px 10px}section{padding:13px}td,th{padding:8px 5px}table{font-size:13px}}@media print{body{background:white}main{padding:0;max-width:none}section{break-inside:avoid;box-shadow:none}.example{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head><body><main>
+<header><h1>LINE Bot 使い方マニュアル</h1><p class="sub">スケジュール・育児記録と夫婦共有ToDo</p><div class="chips"><span class="chip">[N] 直樹</span><span class="chip">[C] 智陽子</span></div></header>
+<section><h2>1. スケジュール・育児記録</h2><p>LINE Botに普通の文章を送ると、共有の育児記録カレンダーに予定が登録されます。</p>
+<table><thead><tr><th>LINEで送る内容</th><th>登録内容</th></tr></thead><tbody>
+<tr><td><code>ミルク100ml</code></td><td>ミルク100ml</td></tr>
+<tr><td><code>おむつ交換</code></td><td>おむつ交換</td></tr>
+<tr><td><code>昼寝開始</code></td><td>昼寝開始</td></tr>
+<tr><td><code>起床</code></td><td>起床</td></tr></tbody></table>
+<p>送信した日時から1分間の予定が作成され、タイトルに登録者の [N] または [C] が自動で付きます。</p>
+<div class="note">未来のスケジュールを日時指定で登録したい場合は、Googleカレンダーから通常の予定として登録してください。通常のLINEメッセージ内に日付や時刻を書いても、現在のコードでは予定時刻として解釈しません。</div></section>
+<section><h2>2. ToDoの登録</h2><p><code>todo</code> の後ろに半角スペースを入れて、タスク名を送ります。</p>
+<table><thead><tr><th>LINEで送る内容</th><th>登録内容</th></tr></thead><tbody>
+<tr><td><code>todo おむつ購入</code></td><td>期限なし。送信日の終日予定</td></tr>
+<tr><td><code>todo 1/10 書類提出</code></td><td>期限1月10日。指定日の終日予定</td></tr>
+<tr><td><code>todo 2027/1/10 書類提出</code></td><td>期限2027年1月10日</td></tr>
+<tr><td><code>todo 2027-01-10 書類提出</code></td><td>同上（ハイフン形式も可）</td></tr>
+</tbody></table><p class="small">年を省略すると、送信日以降で最も近い該当日になります。すべてToDo用の共有カレンダーに終日予定として登録されます。期限が過ぎても完了・削除するまでは未完了一覧に残ります。</p></section>
+<section><h2>3. ToDoの一覧と履歴</h2>
+<table><thead><tr><th>LINEコマンド</th><th>動作</th></tr></thead><tbody><tr><td><code>ls</code> / <code>list</code></td><td>未完了の共有ToDo一覧</td></tr><tr><td><code>hs</code> / <code>history</code></td><td>完了履歴</td></tr><tr><td><code>cancel</code></td><td>編集を中止</td></tr></tbody></table>
+<div class="example" aria-label="LINEの表示イメージ"><div class="sent">ls</div><div class="bubble"><strong>夫婦共有ToDo</strong><div class="small">未完了 3件 ・ 1/1ページ</div><div class="task"><span></span><span class="small">タスク</span><span class="small">期限</span><span></span><span></span></div><div class="task"><span class="green">☐</span><span>[N] 書類提出</span><span>1/10</span><span class="blue">✎</span><span class="red">🗑</span></div><div class="task"><span class="green">☐</span><span>[C] 入院準備</span><span>1/15</span><span class="blue">✎</span><span class="red">🗑</span></div><div class="task"><span class="green">☐</span><span>[N] おむつ購入</span><span>—</span><span class="blue">✎</span><span class="red">🗑</span></div><p class="small">更新・完了履歴</p></div><div class="small">画面イメージ（実際のボタンではありません）</div></div>
+<p class="small">期限順に表示され、期限なしは最後。期限超過は赤字。1ページ15件で、「前へ」「次へ」「更新」で切り替えます。</p></section>
+<section><h2>4. ToDoの完了・編集・削除</h2><table><thead><tr><th>操作</th><th>動作</th></tr></thead><tbody>
+<tr><td>☐ チェック</td><td>完了。カレンダーのタイトル先頭が✅になり、色がグレーに変わります。</td></tr>
+<tr><td>✎ 編集</td><td>編集メニューから「内容変更」または「期限変更」を選択。</td></tr>
+<tr><td>🗑 削除</td><td>確認後、Googleカレンダーから削除。</td></tr>
+<tr><td>↶ 完了取消</td><td><code>hs</code> の履歴から未完了に戻す。</td></tr>
+<tr><td>更新</td><td>最新の一覧を表示。</td></tr></tbody></table>
+<h3>タスク名を変える</h3><p>✎ →「内容変更」を押し、15分以内に <code>変更 おむつを2袋購入</code> と送ります。中止は <code>cancel</code>。</p>
+<h3>期限を変える・解除する</h3><p>✎ →「期限変更」で日付を選択、または「期限なしにする」を選択。期限解除時は元の登録日の終日予定に戻ります。</p>
+<p class="small">完了・編集・削除後は、新しい一覧が返信されます。古い一覧は自動更新されないので、最新の一覧から操作してください。登録者は変更されません。完了者・完了日時はカレンダーの説明欄に記録されます。</p></section>
+<section><h2>5. Googleカレンダーから直接操作</h2><p>ToDo用の共有カレンダーを選び、通常の予定を終日で登録するだけで、次回の <code>ls</code> に反映されます。</p>
+<table><thead><tr><th>操作</th><th>LINEでの扱い</th></tr></thead><tbody><tr><td>タイトル <code>[N] おむつ購入</code></td><td>[N] の新規タスク。予定日が期限。</td></tr><tr><td>タイトル・日付を変更</td><td>タスク名・期限に反映。</td></tr><tr><td>タイトル先頭に✅</td><td>完了扱い（色・完了者・日時の自動変更なし）。</td></tr><tr><td>予定を削除</td><td>一覧から削除。</td></tr></tbody></table>
+<div class="note">直接登録する予定は [N] または [C] を付けると登録者を識別できます。未設定なら [?] と表示される場合があります。完了・取消はLINEのボタンから行うのがおすすめです。繰り返し予定は対象外です。</div>
+<p class="related"><a href="https://calendar.google.com/">Googleカレンダーを開く</a></p></section>
+<footer>※ ls・hs は省略コマンドのコード変更・再デプロイ後に利用できます。操作は夫婦それぞれのLINE個別チャットで行います。通常のメッセージは育児記録、todoで始まるメッセージはToDoに振り分けられます。</footer>
+</main></body></html>
