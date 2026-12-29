@@ -33,7 +33,7 @@
           .caption { display: flex; flex-direction: column; gap: 6px; font-size: 11px; color: #fff0bd; text-align: right; white-space: nowrap; }
           .days { font-size: 44px; font-weight: 700; }
           .unit { align-self: flex-end; padding-bottom: 5px; font-size: 14px; }
-          nav { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+          nav { grid-column: 1 / -1; min-width: 0; display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
           nav a { padding: 6px 14px; border: 1px solid #ffffff30; border-radius: 7px; background: #ffffff18; color: #e9f5f0; font-size: 12px; text-decoration: none; }
           nav a:hover { background: #ffffff30; }
           nav a[aria-current="page"] { background: #e5f4eb; border-color: #e5f4eb; color: #21674e; }
@@ -51,13 +51,13 @@
             .caption { width: 100%; font-size: 9px; text-align: center; }
             .days { font-size: 32px; }
             .unit { font-size: 11px; }
-            nav { grid-column: 1 / -1; flex-wrap: nowrap; overflow-x: auto; gap: 4px; margin-top: 10px; }
-            .brand > div:has(> nav) { display: contents; }
+            nav { grid-column: 1 / -1; grid-row: 4; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+            .brand-copy { display: contents; }
             .eyebrow, h1, .intro { grid-column: 2; }
             .profile { grid-column: 1; grid-row: 1 / 4; }
             .countdown { grid-column: 3; grid-row: 1 / 4; }
             .brand { row-gap: 0; }
-            nav a { padding: 5px 6px; font-size: 10px; white-space: nowrap; text-align: center; flex: 1 0 auto; }
+            nav a { padding: 8px 4px; font-size: 11px; white-space: normal; text-align: center; }
           }
         </style>
         <header>
@@ -66,20 +66,21 @@
               <img class="portrait" src="${new URL('kamura-family-icon.png', base).href}" alt="直樹と智陽子の家族アイコン" width="100" height="100">
               <p class="updated">最終更新日<br><time></time></p>
             </div>
-            <div>
+            <div class="brand-copy">
               <p class="eyebrow">OUR FAMILY NOTEBOOK</p>
               <h1><a href="${new URL('index.html', base).href}">Chiyoko&amp;Naoki Baby Delivery Journey</a></h1>
               <p class="intro">Chiyoko&Naoki Babyを迎えるまでの記録とこれからの準備のための忘備録</p>
-          <nav aria-label="各ページへ移動">${pages.map(([path, label]) => {
-            const url = new URL(path, base);
-            const external = url.origin !== base.origin;
-            return `<a href="${url.href}"${external ? ' target="_blank" rel="noopener noreferrer"' : url.pathname === current ? ' aria-current="page"' : ''}>${label}</a>`;
-          }).join('')}</nav>
+
             </div>
             <div class="countdown" role="timer" aria-live="off">
               <span class="caption"><span class="label">出産予定日まで</span><span class="prefix">あと</span></span>
               <strong class="days">—</strong><span class="unit">日</span>
             </div>
+          <nav aria-label="各ページへ移動">${pages.map(([path, label]) => {
+            const url = new URL(path, base);
+            const external = url.origin !== base.origin;
+            return `<a href="${url.href}"${external ? ' target="_blank" rel="noopener noreferrer"' : url.pathname === current ? ' aria-current="page"' : ''}>${label}</a>`;
+          }).join('')}</nav>
           </div>
 
         </header>`;
