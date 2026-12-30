@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MY BIRTH PLAN｜バースプラン</title>
+  <style>
+    :root { color-scheme: light; --pink:#e8c7bd; --pale:#f7ede6; --ink:#282321; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#edeae6; color:var(--ink); font:16px/1.85 "Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif; }
+    .toolbar { max-width:1000px; margin:18px auto 12px; padding:0 20px; display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .toolbar p { margin:0; font-size:13px; color:#71645f; }
+    button { font:inherit; font-size:14px; color:#59423b; border:1px solid #c7aaa0; border-radius:6px; padding:7px 16px; background:white; cursor:pointer; }
+    button:hover { background:var(--pale); }
+    .sheet { width:calc(100% - 40px); max-width:960px; margin:0 auto 32px; padding:28px 20px 24px; background:white; box-shadow:0 4px 24px #56413712; }
+    .heading { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:50px; align-items:start; padding:0 36px; margin-bottom:62px; }
+    .heading > * { min-width:0; }
+    h1 { margin:0 -10px; line-height:1; }
+    .title-art { display:block; width:100%; height:auto; color:#282321; }
+    .subtitle { margin:0 -15px; white-space:nowrap; text-align:center; font-size:14px; letter-spacing:.12em; }
+    .details { display:grid; gap:48px; padding-top:14px; }
+    .detail { display:flex; align-items:center; gap:10px; white-space:nowrap; }
+    .detail > span { flex-shrink:0; letter-spacing:.14em; }
+    .handwritten-field { display:grid; flex:1; min-width:0; align-items:center; }
+    .handwritten-field > * { grid-area:1 / 1; }
+    .handwriting { display:none; width:100%; clip-path:inset(1px); filter:grayscale(1) brightness(1.15) contrast(3); pointer-events:none; }
+    .has-handwriting .handwriting { display:block; }
+    .has-handwriting input { opacity:0; cursor:text; position:relative; z-index:1; }
+    .has-handwriting:focus-within input { opacity:1; }
+    .has-handwriting:focus-within .handwriting { visibility:hidden; }
+    input,textarea { font:inherit; color:inherit; }
+    .detail input { min-width:0; width:100%; border:0; border-radius:0; background:transparent; padding:2px 0; }
+    .detail input[type=date] { font-size:14px; }
+    section { position:relative; margin:0 0 30px; padding:0 28px 16px; background:var(--pale); break-inside:avoid; }
+    h2 { position:relative; width:100%; margin:0 0 10px; padding:0; min-height:44px; display:flex; align-items:center; font-size:18px; font-weight:500; letter-spacing:.08em; line-height:1.6; isolation:isolate; }
+    h2::before { content:""; position:absolute; left:40px; top:-12px; height:52px; width:270px; background:var(--pink); z-index:-1; }
+    section:first-of-type h2 { padding-left:40px; }
+    section:first-of-type h2 label { width:270px; text-align:center; }
+    textarea { display:block; resize:vertical; width:100%; min-height:94px; padding:4px 0; border:0; background:transparent; line-height:1.85; border-radius:3px; overflow:hidden; }
+    textarea:focus,input:focus { outline:2px solid #b87e70; outline-offset:3px; }
+    fieldset { display:flex; flex-wrap:wrap; align-items:center; gap:2px 10px; border:0; padding:0; margin:0 0 3px; }
+    legend { float:left; margin-right:12px; padding:0; }
+    .choice { display:inline-flex; align-items:center; position:relative; cursor:pointer; padding:0 5px; line-height:1.6; }
+    input[type=radio] { appearance:none; position:absolute; inset:0; width:100%; height:100%; margin:0; border:1.5px solid transparent; border-radius:50%; cursor:pointer; }
+    input[type=radio]:checked { border-color:#4a3731; transform:rotate(-7deg); }
+    input[type=radio]:focus-visible { outline:2px solid #b87e70; outline-offset:2px; }
+    section:last-child { margin-bottom:0; }
+    #message { min-height:1.8em; }
+    .print-text { display:none; white-space:pre-wrap; overflow-wrap:anywhere; }
+    @media screen and (max-width:680px) {
+      body { font-size:15px; }
+      .sheet { width:calc(100% - 16px); padding:24px 12px; }
+      .heading { grid-template-columns:minmax(0,1fr); gap:26px; padding:0 14px; margin-bottom:38px; }
+      h1 { width:100%; max-width:480px; margin:0 auto; }
+      .subtitle { font-size:clamp(10px,2.7vw,14px); letter-spacing:.04em; margin:0; }
+      .details { gap:12px; padding:0; }
+      section { padding:0 14px 12px; margin-bottom:28px; }
+      h2 { font-size:16px; letter-spacing:.02em; min-height:48px; }
+      h2::before { left:20px; width:64%; }
+      section:first-of-type h2 { padding-left:20px; }
+      section:first-of-type h2 label { width:64%; }
+      fieldset { font-size:14px; }
+    }
+    body.embedded { background:white; }
+    body.embedded .toolbar { display:none; }
+    body.embedded .sheet { width:100%; max-width:960px; margin:0 auto; box-shadow:none; }
+    @page { size:A4 portrait; margin:10mm; }
+    @media print {
+      body { background:white; font-size:10pt; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+      .toolbar { display:none; }
+      .has-handwriting:focus-within input { opacity:0; }
+      .has-handwriting:focus-within .handwriting { visibility:visible; }
+      .sheet { width:190mm; max-width:100%; margin:0; padding:2mm 0 0; box-shadow:none; }
+      .heading { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:8mm; padding:0 5mm; margin-bottom:8mm; }
+      h1 { width:100%; max-width:none; margin:0; }
+      .title-art { width:100%; height:22mm; }
+      .handwriting { width:100%; height:8mm; }
+      .subtitle { font-size:8.5pt; letter-spacing:.1em; }
+      .details { gap:6mm; padding-top:2mm; }
+      .detail { gap:2mm; }
+      .detail input[type=date] { font-size:9pt; }
+      input[type=date]::-webkit-calendar-picker-indicator { display:none; }
+      section { margin-bottom:5mm; padding:0 6mm 2.5mm; }
+      h2 { font-size:11.5pt; min-height:9mm; margin-bottom:1.5mm; letter-spacing:.07em; }
+      h2::before { left:8mm; top:-3mm; width:58mm; height:11mm; }
+      section:first-of-type h2 { padding-left:8mm; }
+      section:first-of-type h2 label { width:58mm; }
+      textarea { display:none; }
+      .print-text { display:block; min-height:12mm; padding:1mm 0; line-height:1.65; }
+      fieldset { font-size:10pt; gap:1mm 2mm; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="heading">
+      <div><h1 aria-label="MY BIRTH PLAN"><svg class="title-art" viewBox="200 65 1380 300" role="img" aria-label="MY BIRTH PLAN" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="title-crop"><rect x="200" y="65" width="1380" height="300" /></clipPath>
+            <filter id="title-ink" x="200" y="65" width="1380" height="300" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+              <feColorMatrix type="saturate" values="0" />
+              <feComponentTransfer>
+                <feFuncR type="discrete" tableValues="0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1" />
+                <feFuncG type="discrete" tableValues="0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1" />
+                <feFuncB type="discrete" tableValues="0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1" />
+              </feComponentTransfer>
+              <feMorphology operator="erode" radius="0.8" />
+            </filter>
+          </defs>
+          <image href="birthPlan.jpg" width="3024" height="4032" clip-path="url(#title-crop)" filter="url(#title-ink)" />
+        </svg></h1><p class="subtitle">～ お産へ向けて心の準備をしましょう ～</p></div>
+      <div class="details">
+        <label class="detail"><span>氏名</span><span class="handwritten-field"><input name="name" aria-label="氏名" value="池谷 智陽子" autocomplete="name"><svg class="handwriting" preserveAspectRatio="none" viewBox="2000 155 560 125" aria-hidden="true"><image href="birthPlan.jpg" width="3024" height="4032" /></svg></span></label>
+        <label class="detail"><span>分娩予定日</span><span class="handwritten-field"><input type="date" name="dueDate" aria-label="分娩予定日" value="2027-02-04"><svg class="handwriting" preserveAspectRatio="none" viewBox="2160 480 550 100" aria-hidden="true"><image href="birthPlan.jpg" width="3024" height="4032" /></svg></span></label>
+      </div>
+    </header>
+    <section aria-labelledby="image-title">
+      <h2 id="image-title"><label for="birth-image">お産のイメージ</label></h2>
+      <textarea id="birth-image" name="birthImage" aria-labelledby="image-title">・痛い・怖いという不安が大きいですが、「やっと赤ちゃんに会える！」という喜びも大いにあります。
+・赤ちゃんと夫と、３人で頑張ります！！（助産師さん、ご指導お願いします...！）</textarea>
+    </section>
+    <section aria-labelledby="labor-title">
+      <h2 id="labor-title"><label for="labor">陣痛中どのように過ごしたいですか？</label></h2>
+      <fieldset><legend>立ち会い希望</legend><label class="choice"><input type="radio" name="attendance" value="yes" checked>あり</label><label class="choice"><input type="radio" name="attendance" value="no">なし</label></fieldset>
+      <textarea id="labor" name="labor" aria-labelledby="labor-title">・お産の進捗状況や見通しを、都度、可能な限り教えて欲しい。
+・初産なので（私に）呼吸法・いきみ方・適切な体勢、（夫に）サポート方法等を教えて欲しい。
+・夫が頭側のみにいるように配慮して欲しい（なるべく血液等は見えないように）。
+・（怖いので）会陰切開を行う際の事前声掛けは不要です（麻酔で痛くないようにして欲しい）。</textarea>
+    </section>
+    <section aria-labelledby="baby-title">
+      <h2 id="baby-title"><label for="after-birth">赤ちゃんが産まれたらどのようなことをしたいですか？</label></h2>
+      <textarea id="after-birth" name="afterBirth" aria-labelledby="baby-title">・赤ちゃんの処置等が終わったら、一番先に夫に抱っこしてもらいたい。
+・カンガルーケアをして、初乳をあげたい。
+・落ち着いてから、３人の家族写真を撮りたい。</textarea>
+    </section>
+    <section aria-labelledby="hospital-title">
+      <h2 id="hospital-title"><label for="hospital">入院中の生活についてご希望はありますか？</label></h2>
+      <fieldset><legend>授乳方法</legend><label class="choice"><input type="radio" name="feeding" value="breast" checked>完全母乳</label><label class="choice"><input type="radio" name="feeding" value="mixed">混合</label><label class="choice"><input type="radio" name="feeding" value="formula">完全ミルク</label></fieldset>
+      <fieldset><legend>沐浴実施</legend><label class="choice"><input type="radio" name="bath" value="yes" checked>する</label><label class="choice"><input type="radio" name="bath" value="no">しない</label></fieldset>
+      <textarea id="hospital" name="hospital" aria-labelledby="hospital-title">・初産なので、赤ちゃんのお世話の方法を一通り指導していただきたい（可能であれば夫の同席時）。
+・夫がお世話をする時間帯はミルク併用を考えています。</textarea>
+    </section>
+    <section aria-labelledby="other-title">
+      <h2 id="other-title"><label for="other">その他、ご質問やご要望やメッセージ</label></h2>
+      <textarea id="other" name="other" aria-labelledby="other-title">・赤ちゃんの安全を第一に、対応をお願いしたいと考えています。どうぞ宜しくお願いします。</textarea>
+    </section>
+  </main>
+  <footer class="toolbar">
+    <p id="message" role="status" aria-live="polite"></p>
+    <button type="button" id="print">印刷 / PDFに保存</button>
+  </footer>
+  <script>
+    (() => {
+      const embedded = new URLSearchParams(location.search).get('embedded') === '1';
+      if (embedded) document.body.classList.add('embedded');
+      const key = 'babyDeliverySchedule.birthPlan.pdf20261230.v2';
+      const fields = [...document.querySelectorAll('input, textarea')];
+      const message = document.getElementById('message');
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(key) || '{}') || {}; }
+      catch { message.textContent = '保存内容を読み込めませんでした。'; }
+      fields.filter(field => field.tagName === 'TEXTAREA').forEach(field => {
+        const copy = document.createElement('div');
+        copy.className = 'print-text';
+        copy.setAttribute('aria-hidden', 'true');
+        field.after(copy);
+      });
+      function fit(field) {
+        if (field.tagName !== 'TEXTAREA') return;
+        field.nextElementSibling.textContent = field.value;
+        field.style.height = 'auto';
+        field.style.height = field.scrollHeight + 'px';
+      }
+      fields.forEach(field => {
+        if (Object.prototype.hasOwnProperty.call(saved, field.name)) {
+          if (field.type === 'radio') field.checked = saved[field.name] === field.value;
+          else if (typeof saved[field.name] === 'string') field.value = saved[field.name];
+        }
+        function syncHandwriting() {
+          const wrapper = field.closest('.handwritten-field');
+          if (wrapper) wrapper.classList.toggle('has-handwriting', field.value.replace(/\s/g, '') === field.defaultValue.replace(/\s/g, ''));
+        }
+        syncHandwriting();
+        fit(field);
+        field.addEventListener('input', () => {
+          syncHandwriting();
+          fit(field);
+          const values = {};
+          fields.forEach(item => { if (item.type !== 'radio' || item.checked) values[item.name] = item.value; });
+          try { localStorage.setItem(key, JSON.stringify(values)); message.textContent = '保存しました。'; }
+          catch { message.textContent = '自動保存できません。印刷 / PDFに保存で内容を残してください。'; }
+        });
+      });
+      const fitAll = () => fields.forEach(fit);
+      if (embedded && window.parent !== window) {
+        const sheet = document.querySelector('.sheet');
+        const reportHeight = () => window.parent.postMessage({type:'birth-plan-height',height:Math.ceil(sheet.getBoundingClientRect().height)+2}, '*');
+        if (typeof ResizeObserver !== 'undefined') new ResizeObserver(reportHeight).observe(sheet);
+        window.addEventListener('load', reportHeight);
+        reportHeight();
+      }
+      window.addEventListener('resize', fitAll);
+      window.addEventListener('beforeprint', fitAll);
+      window.addEventListener('afterprint', fitAll);
+      document.getElementById('print').addEventListener('click', () => window.print());
+    })();
+  </script>
+</body>
+</html>
