@@ -16,14 +16,15 @@
     .heading { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:50px; align-items:start; padding:0 36px; margin-bottom:62px; }
     .heading > * { min-width:0; }
     h1 { margin:0 -10px; line-height:1; }
-    .title-art { display:block; width:100%; height:auto; color:#282321; }
+    .title-art { display:block; width:100%; height:auto; object-fit:contain; clip-path:inset(1px); }
     .subtitle { margin:0 -15px; white-space:nowrap; text-align:center; font-size:14px; letter-spacing:.12em; }
     .details { display:grid; gap:48px; padding-top:14px; }
     .detail { display:flex; align-items:center; gap:10px; white-space:nowrap; }
     .detail > span { flex-shrink:0; letter-spacing:.14em; }
     .handwritten-field { display:grid; flex:1; min-width:0; align-items:center; }
     .handwritten-field > * { grid-area:1 / 1; }
-    .handwriting { display:none; width:100%; clip-path:inset(1px); filter:grayscale(1) brightness(1.15) contrast(3); pointer-events:none; }
+    .handwriting { display:none; width:100%; clip-path:inset(1px); object-fit:contain; pointer-events:none; }
+    .handwriting-name { aspect-ratio:560 / 125; height:auto; object-fit:fill; }
     .has-handwriting .handwriting { display:block; }
     .has-handwriting input { opacity:0; cursor:text; position:relative; z-index:1; }
     .has-handwriting:focus-within input { opacity:1; }
@@ -75,6 +76,7 @@
       h1 { width:100%; max-width:none; margin:0; }
       .title-art { width:100%; height:22mm; }
       .handwriting { width:100%; height:8mm; }
+      .handwriting-name { height:auto; aspect-ratio:560 / 125; }
       .subtitle { font-size:8.5pt; letter-spacing:.1em; }
       .details { gap:6mm; padding-top:2mm; }
       .detail { gap:2mm; }
@@ -94,24 +96,10 @@
 <body>
   <main class="sheet">
     <header class="heading">
-      <div><h1 aria-label="MY BIRTH PLAN"><svg class="title-art" viewBox="200 65 1380 300" role="img" aria-label="MY BIRTH PLAN" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <clipPath id="title-crop"><rect x="200" y="65" width="1380" height="300" /></clipPath>
-            <filter id="title-ink" x="200" y="65" width="1380" height="300" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-              <feColorMatrix type="saturate" values="0" />
-              <feComponentTransfer>
-                <feFuncR type="discrete" tableValues="0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1" />
-                <feFuncG type="discrete" tableValues="0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1" />
-                <feFuncB type="discrete" tableValues="0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1" />
-              </feComponentTransfer>
-              <feMorphology operator="erode" radius="0.8" />
-            </filter>
-          </defs>
-          <image href="birthPlan.jpg" width="3024" height="4032" clip-path="url(#title-crop)" filter="url(#title-ink)" />
-        </svg></h1><p class="subtitle">～ お産へ向けて心の準備をしましょう ～</p></div>
+      <div><h1 aria-label="MY BIRTH PLAN"><img class="title-art" src="assets/birth-plan-logo.png" alt="MY BIRTH PLAN" width="1197" height="261"></h1><p class="subtitle">～ お産へ向けて心の準備をしましょう ～</p></div>
       <div class="details">
-        <label class="detail"><span>氏名</span><span class="handwritten-field"><input name="name" aria-label="氏名" value="池谷 智陽子" autocomplete="name"><svg class="handwriting" preserveAspectRatio="none" viewBox="2000 155 560 125" aria-hidden="true"><image href="birthPlan.jpg" width="3024" height="4032" /></svg></span></label>
-        <label class="detail"><span>分娩予定日</span><span class="handwritten-field"><input type="date" name="dueDate" aria-label="分娩予定日" value="2027-02-04"><svg class="handwriting" preserveAspectRatio="none" viewBox="2160 480 550 100" aria-hidden="true"><image href="birthPlan.jpg" width="3024" height="4032" /></svg></span></label>
+        <label class="detail"><span>氏名</span><span class="handwritten-field"><input name="name" aria-label="氏名" value="池谷 智陽子" autocomplete="name"><img class="handwriting handwriting-name" src="assets/birth-plan-name.png" alt="" aria-hidden="true"></span></label>
+        <label class="detail"><span>分娩予定日</span><span class="handwritten-field"><input type="date" name="dueDate" aria-label="分娩予定日" value="2027-02-04"><img class="handwriting" src="assets/birth-plan-date.png" alt="" aria-hidden="true"></span></label>
       </div>
     </header>
     <section aria-labelledby="image-title">
