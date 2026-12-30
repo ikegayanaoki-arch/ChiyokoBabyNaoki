@@ -344,8 +344,8 @@ section:has(>.panel-body[hidden])>.panel-heading{margin-bottom:0}
 #todo .todo-row,#todo .todo-labels{grid-template-columns:80px minmax(0,2.3fr) 122px minmax(0,1.4fr) 54px}
 #todo .todo-labels>span:first-child{font-size:11px;white-space:nowrap}
 .todo-author{display:inline-flex;align-items:center;justify-content:center;justify-self:center;width:80px;height:26px;border-radius:6px;font-size:13px;font-weight:700;background:#edf0ef;color:#617377}
-.todo-author[data-user="N"]{background:#e4f0f9;color:#225b80}
-.todo-author[data-user="C"]{background:#fae8ef;color:#963d63}
+#todo .todo-author[data-user="N"],#todo .todo-author option[value="N"]{background:#edf5ff;color:#24568a;border-color:#6b9bcb}
+#todo .todo-author[data-user="C"],#todo .todo-author option[value="C"]{background:#fff0f2;color:#a03b48;border-color:#cf7f8b}
 .todo-user-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .todo-user-controls #todoUser{flex:0 1 280px;min-width:0;margin:0}
 .todo-user-controls #todoUser,.todo-user-controls #todoConnect{height:44px;padding:8px 12px;font:inherit;line-height:1.5}
