@@ -8,7 +8,7 @@
     catch { return 'N'; }
   };
   const state = {
-    connected: false, busy: true, user: readUser(), message: '',
+    connected: false, busy: true, user: readUser(), profile: null, message: '',
     connect, selectUser(user) {
       state.user = user === 'C' ? 'C' : 'N';
       try { localStorage.setItem('naming-user-name', JSON.stringify(state.user)); } catch {}
@@ -56,6 +56,7 @@
     if (sheet) {
       sheet.restoreSession();
       state.connected = Boolean(sheet.token && Date.now() < sheet.expires);
+      state.profile = state.connected ? sheet.profile || null : null;
     }
     publish();
   }
@@ -67,7 +68,7 @@
       try {
         await Promise.all([
           loadScript('babyName/sharing-config.js?v=20261230-common-auth-1', () => Boolean(window.NAMING_SHARING_CONFIG)),
-          loadScript('babyName/sheets.js?v=20261230-session-1', () => typeof NamingSheet !== 'undefined')
+          loadScript('babyName/sheets.js?v=20261230-account-profile-1', () => typeof NamingSheet !== 'undefined')
         ]);
         const config = window.NAMING_SHARING_CONFIG;
         const id = String(config?.spreadsheetId || '').match(/\/spreadsheets\/d\/([\w-]+)/)?.[1] || config?.spreadsheetId;

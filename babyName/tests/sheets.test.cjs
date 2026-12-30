@@ -18,3 +18,19 @@ test('appends characters as RAW cells to AddedCharacters',async()=>{const {sheet
 
 test('loads proposal owners and preserves candidates without an owner',async()=>{const {sheet}=setup([header,['a','池谷','春','','[]','false','','1','','N'],['b','池谷','晴','','[]','false','','1','','C'],['c','池谷','凪','','[]','false','','1']]);const rows=await sheet.load();assert.equal(rows[0].proposedBy,'N');assert.equal(rows[1].proposedBy,'C');assert.equal(rows[2].proposedBy,'')});
 test('preserves proposal owner when appending candidate changes',async()=>{const {sheet,calls}=setup([]);await sheet.append([{id:'a',surname:'池谷',name:'春',proposedBy:'C'}]);assert.equal(JSON.parse(calls[0].options.body).values[0][9],'C')});
+
+test('restores Google profile with its session and clears it on disconnect',async()=>{
+  const storage=new Map();
+  const ctx={window:{sessionStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)}},AbortSignal,fetch:async()=>({ok:true,json:async()=>({name:'Test Parent',email:'parent@example.test',picture:'https://example.test/avatar.png'})})};
+  vm.createContext(ctx);vm.runInContext(fs.readFileSync('sheets.js','utf8')+';globalThis.Sheet=NamingSheet',ctx);
+  const sheet=new ctx.Sheet('client','sheet');sheet.token='test';sheet.expires=Date.now()+60000;
+  await sheet.loadProfile();
+  const restored=new ctx.Sheet('client','sheet');assert.equal(restored.profile.email,'parent@example.test');
+  restored.clearSession();assert.equal(restored.profile,null);assert.equal(new ctx.Sheet('client','sheet').profile,null);
+});
+
+test('profile fetch failure preserves the usable Sheets session',async()=>{
+  const {sheet}=setup([]);
+  await sheet.loadProfile();
+  assert.equal(sheet.token,'test');assert.equal(sheet.profile,null);
+});

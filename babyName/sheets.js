@@ -3,7 +3,7 @@
 class NamingSheet {
   static sessions=new Map();
   constructor(clientId, spreadsheetId) {
-    this.clientId=clientId;this.id=spreadsheetId;this.token='';this.expires=0;
+    this.clientId=clientId;this.id=spreadsheetId;this.token='';this.expires=0;this.profile=null;
     this.restoreSession();
   }
   sessionKey(){return 'family-google-session-v1:'+this.clientId+':'+this.id}
@@ -12,13 +12,13 @@ class NamingSheet {
     let cached=NamingSheet.sessions.get(key);
     try{cached=JSON.parse(window.sessionStorage.getItem(key)||'null')||cached}catch{}
     if(cached&&typeof cached.token==='string'&&cached.token&&Number.isFinite(cached.expires)&&cached.expires>Date.now()){
-      this.token=cached.token;this.expires=cached.expires;return true;
+      this.token=cached.token;this.expires=cached.expires;this.profile=cached.profile||null;return true;
     }
     if(cached){NamingSheet.sessions.delete(key);try{window.sessionStorage.removeItem(key)}catch{}}
-    this.token='';this.expires=0;return false;
+    this.token='';this.expires=0;this.profile=null;return false;
   }
   rememberSession(){
-    const cached={token:this.token,expires:this.expires};
+    const cached={token:this.token,expires:this.expires,profile:this.profile};
     NamingSheet.sessions.set(this.sessionKey(),cached);
     try{window.sessionStorage.setItem(this.sessionKey(),JSON.stringify(cached))}catch{}
   }
@@ -29,17 +29,31 @@ class NamingSheet {
       const cached=JSON.parse(window.sessionStorage.getItem(key)||'null');
       if(cached?.token===invalidToken)window.sessionStorage.removeItem(key);
     }catch{}
-    this.token='';this.expires=0;
+    this.token='';this.expires=0;this.profile=null;
   }
   authorize({force=false}={}) {
     if(!force&&this.restoreSession())return Promise.resolve();
     return new Promise((resolve,reject)=>{
       if(!window.google?.accounts?.oauth2)return reject(Error('Googleの接続機能を読み込めません。通信を確認して再度お試しください。'));
-      const client=google.accounts.oauth2.initTokenClient({client_id:this.clientId,scope:'https://www.googleapis.com/auth/spreadsheets',
-        callback:r=>{if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/spreadsheets'))return reject(Error('スプレッドシートへのアクセスを許可してください。'));this.token=r.access_token;this.expires=Date.now()+Number(r.expires_in)*1000-30000;this.rememberSession();resolve()},
+      const client=google.accounts.oauth2.initTokenClient({client_id:this.clientId,scope:'https://www.googleapis.com/auth/spreadsheets openid email profile',
+        callback:async r=>{if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/spreadsheets'))return reject(Error('スプレッドシートへのアクセスを許可してください。'));this.token=r.access_token;this.expires=Date.now()+Number(r.expires_in)*1000-30000;this.profile=null;this.rememberSession();await this.loadProfile();resolve()},
         error_callback:()=>reject(Error('Googleへの接続を完了できませんでした。もう一度接続してください。'))});
       client.requestAccessToken({prompt:'select_account'});
     });
+  }
+  async loadProfile() {
+    const token=this.token;
+    try {
+      const response=await fetch('https://openidconnect.googleapis.com/v1/userinfo',{
+        headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)
+      });
+      if(!response.ok)return;
+      const data=await response.json();
+      if(this.token!==token||Date.now()>=this.expires)return;
+      const picture=typeof data.picture==='string'&&data.picture.startsWith('https://')?data.picture:'';
+      this.profile={name:typeof data.name==='string'?data.name:'',email:typeof data.email==='string'?data.email:'',picture};
+      this.rememberSession();
+    } catch {}
   }
   async request(range,method='GET',body) {
     if(!this.token||Date.now()>=this.expires)throw Error('Googleに再接続してください。');

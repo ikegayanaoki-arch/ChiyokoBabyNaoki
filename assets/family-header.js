@@ -2,7 +2,7 @@
   const base = new URL('../', document.currentScript.src);
   if (!window.familyGoogleAuth && !document.querySelector('script[data-family-google-auth]')) {
     const auth = document.createElement('script');
-    auth.src = new URL('assets/family-auth.js?v=20261230-common-auth-1', base).href;
+    auth.src = new URL('assets/family-auth.js?v=20261230-account-profile-1', base).href;
     auth.dataset.familyGoogleAuth = '';
     document.head.append(auth);
   }
@@ -26,14 +26,23 @@
         <style>
           :host { display: block; color: #fff; background: #173e43; font: 14px/1.8 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; }
           * { box-sizing: border-box; }
-          header { position:relative;max-width: 1120px; margin: auto; padding: 24px 24px 18px; }
+          header { position:relative;max-width: 1120px; margin: auto; padding: 64px 24px 18px; }
           [hidden] { display:none!important; }
           .account-bar { position:absolute;top:22px;right:24px;z-index:20;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0;height:28px; }
-          .account-controls { position:absolute;right:0;top:calc(100% + 8px);display:flex;flex-direction:column;align-items:stretch;gap:8px;width:220px;padding:12px;border:1px solid #b9ccc4;border-radius:10px;background:#fff;box-shadow:0 6px 22px #112e3430; }
+          .account-controls { position:absolute;right:0;top:calc(100% + 8px);display:flex;flex-direction:column;align-items:stretch;gap:8px;width:300px;max-width:calc(100vw - 28px);padding:12px;border:1px solid #b9ccc4;border-radius:10px;background:#fff;box-shadow:0 6px 22px #112e3430; }
           .account-controls select,.account-controls button,.account-user { font:inherit;font-size:13px;line-height:1.5;padding:7px 12px;min-height:36px;border:1px solid #ffffff60;border-radius:7px;background:#fff;color:#285851; }
           .account-controls select[data-user="N"],.account-user[data-user="N"] { background:#edf5ff;color:#24568a;border-color:#6b9bcb; }
           .account-controls select[data-user="C"],.account-user[data-user="C"] { background:#fff0f2;color:#a03b48;border-color:#cf7f8b; }
           .account-user { font-weight:700;cursor:pointer;border-radius:100px;min-height:28px;padding:3px 10px;font-size:12px; }
+          .google-account { display:grid;place-items:center;width:32px;height:32px;padding:0;border:2px solid #ffffff80;border-radius:50%;background:#e5f4eb;color:#285851;font:700 16px/1 sans-serif;cursor:pointer;overflow:hidden; }
+          .google-account img { width:100%;height:100%;object-fit:cover; }
+          .google-account:focus-visible,.account-user:focus-visible { outline:3px solid #fff0bd;outline-offset:3px; }
+          .account-profile { text-align:center;color:#285851;overflow-wrap:anywhere;padding:8px 0; }
+          .account-profile strong { display:block;font-size:16px; }
+          .account-email,.account-profile-note { margin:4px 0;font-size:12px;line-height:1.5; }
+          .account-close { align-self:flex-end; }
+          .account-role-label { color:#285851;font-size:12px; }
+
           .account-controls button { cursor:pointer; }
           .account-controls button:disabled,.account-controls select:disabled { opacity:.6;cursor:wait; }
           .account-error { margin:0;color:#942e2a;font-size:12px;line-height:1.5;overflow-wrap:anywhere; }
@@ -70,7 +79,7 @@
           nav a[aria-current="page"] { background: #e5f4eb; border-color: #e5f4eb; color: #21674e; }
           a:focus-visible { outline: 3px solid #fff0bd; outline-offset: 4px; }
           @media (max-width: 600px) {
-            header { padding: 18px 14px 14px; }
+            header { padding: 56px 14px 14px; }
             .account-bar { top:12px;right:14px; }
             .countdown { align-self:end; }
             .brand { gap: 10px; }
@@ -100,12 +109,16 @@
         </style>
         <header>
           <div class="account-bar" hidden aria-label="Googleアカウント">
-            <div class="account-controls">
-              <select class="account-select" aria-label="ユーザー名"><option value="N">Papa</option><option value="C">Mama</option></select>
+            <div class="account-controls" id="account-panel" role="region" aria-label="Googleアカウント情報" hidden>
+              <button class="account-close" type="button" aria-label="アカウント情報を閉じる">閉じる</button>
+              <div class="account-profile" hidden><strong class="account-display-name"></strong><p class="account-email"></p><p class="account-profile-note"></p></div>
+              <label class="account-role-label" for="account-role">このサイトでのユーザー</label>
+              <select id="account-role" class="account-select" aria-label="ユーザー名"><option value="N">Papa</option><option value="C">Mama</option></select>
               <button class="account-login" type="button">Googleに接続</button>
               <p class="account-error" role="alert" hidden></p>
             </div>
             <button class="account-user" type="button" hidden title="ユーザー・Google接続を切り替え" aria-expanded="false"></button>
+            <button class="google-account" type="button" hidden aria-label="Googleアカウント情報を表示" aria-controls="account-panel" aria-expanded="false"><span class="account-initial" aria-hidden="true">G</span><img class="account-avatar" alt="" referrerpolicy="no-referrer" hidden></button>
             <span class="account-status" role="status" aria-live="polite"></span>
           </div>
           <div class="brand">
@@ -150,6 +163,21 @@
         name.hidden = false;name.dataset.user = state.connected ? user : '';name.textContent = state.connected ? (user === 'C' ? 'Mama' : 'Papa') : 'Googleに接続';
         name.title = state.connected ? 'ユーザー・Google接続を切り替え' : 'ユーザーを選んでGoogleに接続';
         name.setAttribute('aria-expanded',String(Boolean(this.accountEditing)));
+        const avatarButton = root.querySelector('.google-account');
+        avatarButton.hidden = !state.connected;
+        avatarButton.setAttribute('aria-expanded',String(editing));
+        const profile = state.connected ? state.profile : null;
+        avatarButton.title = profile?.email ? `Googleアカウント: ${profile.email}` : 'Googleアカウント情報を表示';
+        const avatar = root.querySelector('.account-avatar');
+        const picture = typeof profile?.picture === 'string' && profile.picture.startsWith('https://') ? profile.picture : '';
+        if (picture && avatar.getAttribute('src') !== picture) { avatar.hidden = false; avatar.src = picture; }
+        if (!picture) { avatar.hidden = true; avatar.removeAttribute('src'); }
+        root.querySelector('.account-initial').hidden = !avatar.hidden;
+        root.querySelector('.account-initial').textContent = Array.from(profile?.name || profile?.email || 'G')[0].toUpperCase();
+        root.querySelector('.account-profile').hidden = !state.connected;
+        root.querySelector('.account-display-name').textContent = profile?.name || 'Googleアカウント';
+        root.querySelector('.account-email').textContent = profile?.email || '';
+        root.querySelector('.account-profile-note').textContent = profile ? '接続済み' : 'プロフィールを表示するにはGoogleに再接続してください。';
         root.querySelector('.account-status').textContent = state.busy ? '接続中…' : '';
         const error=root.querySelector('.account-error');error.textContent=state.message||'';error.hidden=!state.message;
       };
@@ -160,6 +188,26 @@
       root.querySelector('.account-user').addEventListener('click', () => {
         this.accountEditing = !this.accountEditing;this.renderGoogleConnection();
       });
+      root.querySelector('.account-avatar').addEventListener('error', () => {
+        root.querySelector('.account-avatar').hidden = true;
+        root.querySelector('.account-initial').hidden = false;
+      });
+      const closeAccount = (focus = false) => {
+        this.accountEditing = false;this.renderGoogleConnection();
+        if (focus) (root.querySelector('.google-account').hidden ? root.querySelector('.account-user') : root.querySelector('.google-account')).focus();
+      };
+      root.querySelector('.google-account').addEventListener('click', () => {
+        this.accountEditing = !this.accountEditing;this.renderGoogleConnection();
+        if (this.accountEditing) root.querySelector('.account-close').focus();
+      });
+      root.querySelector('.account-close').addEventListener('click', () => closeAccount(true));
+      root.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && this.accountEditing) { event.preventDefault();closeAccount(true); }
+      });
+      this.onAccountOutside = event => {
+        if (this.accountEditing && !event.composedPath().includes(root.querySelector('.account-bar'))) closeAccount();
+      };
+      document.addEventListener('click', this.onAccountOutside);
       window.addEventListener('family-google-state', this.renderGoogleConnection);
       this.renderGoogleConnection();
       const time = root.querySelector('time');
@@ -218,6 +266,7 @@
     }
     disconnectedCallback() {
       clearInterval(this.timer);
+      document.removeEventListener('click', this.onAccountOutside);
       document.removeEventListener('visibilitychange', this.onVisibility);
       window.removeEventListener('family-google-state', this.renderGoogleConnection);
     }

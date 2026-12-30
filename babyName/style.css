@@ -111,6 +111,10 @@ footer{padding:0}.panel h2{overflow-wrap:anywhere}
 #saved-gokaku table{width:100%;border-collapse:collapse;font-size:.85rem;white-space:nowrap}
 #saved-gokaku th,#saved-gokaku td{padding:9px 10px;text-align:left;border-bottom:1px solid #dce6e0}
 #saved-gokaku thead th{background:#edf4f0;position:sticky;top:0}
+#saved-gokaku .saved-sort{display:inline-flex;align-items:center;gap:6px;padding:4px 0;border:0;border-radius:3px;background:transparent;color:inherit;font:inherit;font-weight:bold;cursor:pointer}
+#saved-gokaku .saved-sort:hover{color:#367047}
+#saved-gokaku .saved-sort:focus-visible{outline:2px solid #507e70;outline-offset:3px}
+#saved-gokaku .sort-indicator{font-size:.75em;color:#62736e}
 #saved-gokaku tbody th{font-weight:normal}
 #saved-gokaku small{display:block;color:#62736e;margin-top:3px}
 
@@ -258,6 +262,7 @@ footer{padding:12px 16px}
   #saved-gokaku th,#saved-gokaku td{padding:3mm 2mm;white-space:normal;overflow-wrap:anywhere}
   #saved-gokaku thead{display:table-header-group}
   #saved-gokaku thead th{position:static}
+  #saved-gokaku .sort-indicator{display:none}
   #saved-gokaku tr{break-inside:avoid;page-break-inside:avoid}
   #saved-gokaku th:first-child{width:23%}
   #saved-gokaku th:nth-child(2){width:25%}

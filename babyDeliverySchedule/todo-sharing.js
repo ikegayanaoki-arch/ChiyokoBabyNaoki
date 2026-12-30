@@ -32,6 +32,7 @@
     get('todoConnectionRequired').hidden = connected();
     get('todoInlineConnect').disabled = busy || Boolean(sending);
     window.familyGoogleConnection = {
+      profile: connected() ? sheet.profile : null,
       connected: connected(), busy: busy || Boolean(sending), user: host.currentUser(),
       connect: () => connectSharing(true),
       selectUser: user => {

@@ -123,25 +123,53 @@ function renderBookmarks(){
     const buttons=element('div',undefined,'actions');buttons.append(open,edit,remove);info.append(editor);row.append(info,buttons);root.append(row);
   });
 }
+let savedGokakuSort={key:null,direction:1};
+function savedGokakuRows(){
+  const dict=dictionary();
+  const rows=bookmarks.map(candidate=>{
+    const missing=[...new Set([...candidate.surname,...candidate.name].filter(c=>!dict[c]))];
+    const values=missing.length?null:calculateGokaku([...candidate.surname].map(c=>dict[c].strokes),[...candidate.name].map(c=>dict[c].strokes));
+    return {candidate,missing,values};
+  });
+  const {key,direction}=savedGokakuSort;
+  if(!key)return rows;
+  const value=row=>key==='名前'?row.candidate.surname+' '+row.candidate.name:key==='意味'?row.candidate.notes||'':key==='提案者'?userLabel(row.candidate.proposedBy):row.values?.[key];
+  return rows.sort((a,b)=>{
+    const av=value(a),bv=value(b);
+    if(av==null||bv==null)return av==null?(bv==null?0:1):-1;
+    return direction*(typeof av==='number'?av-bv:av.localeCompare(bv,'ja',{numeric:true}));
+  });
+}
 function renderSavedGokaku(){
   $('export-names-pdf').disabled=bookmarks.length===0;
   const root=$('saved-gokaku');root.replaceChildren();
   if(!bookmarks.length)return;
   const table=element('table'),head=element('thead'),header=element('tr');
-  for(const title of ['名前','意味','提案者',...GOKAKU_ORDER]){const cell=element('th',title);cell.scope='col';header.append(cell)}
+  for(const title of ['名前','意味','提案者',...GOKAKU_ORDER]){
+    const cell=element('th'),active=savedGokakuSort.key===title;
+    cell.scope='col';cell.setAttribute('aria-sort',active?(savedGokakuSort.direction===1?'ascending':'descending'):'none');
+    const button=element('button',undefined,'saved-sort');button.type='button';
+    const indicator=element('span',active?(savedGokakuSort.direction===1?'▲':'▼'):'↕','sort-indicator');indicator.setAttribute('aria-hidden','true');
+    button.append(document.createTextNode(title),indicator);
+    button.setAttribute('aria-label',title+'で'+(active&&savedGokakuSort.direction===1?'降順':'昇順')+'に並べ替え');
+    button.onclick=()=>{
+      savedGokakuSort={key:title,direction:active?-savedGokakuSort.direction:1};
+      renderSavedGokaku();
+      root.querySelectorAll('.saved-sort')[['名前','意味','提案者',...GOKAKU_ORDER].indexOf(title)].focus({preventScroll:true});
+    };
+    cell.append(button);header.append(cell);
+  }
   head.append(header);table.append(head);
-  const body=element('tbody'),dict=dictionary();
-  for(const candidate of bookmarks){
+  const body=element('tbody');
+  for(const {candidate,missing,values} of savedGokakuRows()){
     const row=element('tr'),name=element('th');name.scope='row';
     row.dataset.user=candidate.proposedBy;
     name.append(element('strong',candidate.surname+' '+candidate.name),element('small',[candidate.surnameReading,candidateReadings(candidate).join('・')].filter(Boolean).join(' ')));
     const proposer=element('td'),badge=element('span',userLabel(candidate.proposedBy),'proposer-badge');
     if(['N','C'].includes(candidate.proposedBy))badge.dataset.user=candidate.proposedBy;
     proposer.append(badge);row.append(name,element('td',candidate.notes||'','candidate-meaning'),proposer);
-    const missing=[...new Set([...candidate.surname,...candidate.name].filter(c=>!dict[c]))];
     if(missing.length){const cell=element('td','画数が未登録：'+missing.join('・'));cell.colSpan=GOKAKU_ORDER.length;row.append(cell)}
     else{
-      const values=calculateGokaku([...candidate.surname].map(c=>dict[c].strokes),[...candidate.name].map(c=>dict[c].strokes));
       for(const label of GOKAKU_ORDER){
         const num=values[label],f=fortuneFor(num),cell=element('td');
         cell.append(element('span',`${num}画 `));
@@ -356,7 +384,7 @@ function sharingUI(message){
   $('google-connection-required').hidden=connected;
   $('naming-inline-connect').disabled=sharingBusy;
   window.familyGoogleConnection={
-    connected,busy:sharingBusy,user:selectedUser(),
+    connected,busy:sharingBusy,user:selectedUser(),profile:connected ? sharedSheet.profile : null,
     connect:()=>connectSharing(true).catch(error=>sharingUI(error.message)),
     selectUser:user=>{$('user-name').value=user==='C'?'C':'N';$('user-name').onchange();sharingUI()}
   };
