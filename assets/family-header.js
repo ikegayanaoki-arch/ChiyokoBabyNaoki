@@ -24,7 +24,7 @@
       const current = location.pathname.endsWith('/') ? location.pathname + 'index.html' : location.pathname;
       root.innerHTML = `
         <style>
-          :host { display: block; color: #fff; background: #173e43; font: 14px/1.8 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; }
+          :host { display: block; position: relative; z-index: 101; color: #fff; background: #173e43; font: 14px/1.8 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; }
           * { box-sizing: border-box; }
           header { position:relative;max-width: 1120px; margin: auto; padding: 64px 24px 18px; }
           [hidden] { display:none!important; }
