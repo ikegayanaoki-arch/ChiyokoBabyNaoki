@@ -7,7 +7,7 @@
   const status = get('todoSharingStatus');
   if (!host || !config?.clientId || !config?.spreadsheetId || typeof DeliveryTodoSheet === 'undefined') {
     status.textContent = '共有設定を読み込めません。ページを再読み込みしてください。';
-    get('todoConnect').disabled = true;
+
     return;
   }
   const spreadsheetId = config.spreadsheetId.match(/\/spreadsheets\/d\/([\w-]+)/)?.[1] || config.spreadsheetId;
@@ -22,21 +22,31 @@
     }
   } catch { status.textContent = '共有内容の端末キャッシュを読み込めません。Googleに接続して取得してください。'; }
 
-  const connected = () => sheet && sheet.token && Date.now() < sheet.expires;
+  const connected = () => Boolean(sheet && sheet.token && Date.now() < sheet.expires);
   const data = () => DeliveryTodoSheet.materialize([...rows, ...pending]);
   function persist() {
     try { localStorage.setItem(key, JSON.stringify({rows, pending})); cacheError = false; }
     catch { cacheError = true; }
   }
   function ui(message) {
-    get('todoConnectionStatus').textContent = busy ? '通信中…' : connected() ? 'Google接続済み' : 'Google未接続';
-    get('todoConnect').disabled = busy || Boolean(sending);
-    get('todoConnect').textContent = connected() ? 'Googleに再接続' : 'Googleに接続';
+    get('todoConnectionRequired').hidden = connected();
+    get('todoInlineConnect').disabled = busy || Boolean(sending);
+    window.familyGoogleConnection = {
+      connected: connected(), busy: busy || Boolean(sending), user: host.currentUser(),
+      connect: () => connectSharing(true),
+      selectUser: user => {
+        const select = get('todoUser');
+        select.value = user === 'C' ? 'C' : 'N';
+        select.dispatchEvent(new Event('change', {bubbles:true}));
+        ui();
+      }
+    };
+    if (window.dispatchEvent) window.dispatchEvent(new Event('family-google-state'));
     host.setBusy(busy);
     if (message) status.textContent = message;
     else if (sending) status.textContent = '共有シートに保存中…';
     else if (pending.length) status.textContent = `未送信 ${pending.length}件${connected() ? '。保存待ちです。' : '。Googleに接続すると保存します。'}`;
-    else if (shared) status.textContent = connected() ? '' : '前回取得した共有内容です。Googleに接続して最新の内容を取得してください。';
+    else if (shared) status.textContent = '';
     else status.textContent = '';
     if (cacheError) status.textContent += ' 端末への一時保存ができません。このページを閉じる前にGoogleへ保存してください。';
   }
@@ -78,21 +88,23 @@
     catch (error) { ui(error.message); }
     finally { busy = false; ui(status.textContent); }
   }
-  get('todoConnect').addEventListener('click', () => task(async () => {
+  function connectSharing(force = false) { return task(async () => {
     const next = new DeliveryTodoSheet(config.clientId, spreadsheetId);
-    await next.authorize();
+    await next.authorize({force});
     const remote = await next.load();
     sheet = next; rows = remote; shared = true; persist();
     display();
     await flush();
     rows = await sheet.load(); persist(); display();
-  }));
+  }); }
+  get('todoInlineConnect').addEventListener('click', () => connectSharing(true));
   function editingTodo() {
     const active = document.activeElement;
     return active && (active.id === 'freeMemo' || active.closest?.('#todoList'));
   }
   async function refreshShared() {
-    if (!connected() || busy || sending || refreshing || document.hidden || editingTodo()) return;
+    if (!connected()) { ui(); return; }
+    if (busy || sending || refreshing || document.hidden || editingTodo()) return;
     refreshing = true;
     const currentSheet = sheet, currentRevision = revision;
     try {
@@ -130,4 +142,6 @@
   });
   if (shared) display();
   ui(status.textContent);
+  const session = new DeliveryTodoSheet(config.clientId, spreadsheetId);
+  if (session.token && Date.now() < session.expires) connectSharing();
 })();

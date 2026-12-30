@@ -352,9 +352,16 @@ function sharedCacheKey(){return 'shared-cache-'+sharingConfig.spreadsheetId}
 function cacheSharedCandidates(){save(sharedCacheKey(),bookmarks)}
 if(sharedMode){sharedCharacters=read(sharedCacheKey()+'-characters',{});bookmarks=read(sharedCacheKey(),[]);refreshCharacterViews()}
 function sharingUI(message){
-  $('user-connection-status').textContent=sharingBusy?'通信中…':sharedSheet&&Date.now()<sharedSheet.expires?'Google接続済み':'Google未接続';
+  const connected=Boolean(sharedSheet&&sharedSheet.token&&Date.now()<sharedSheet.expires);
+  $('google-connection-required').hidden=connected;
+  $('naming-inline-connect').disabled=sharingBusy;
+  window.familyGoogleConnection={
+    connected,busy:sharingBusy,user:selectedUser(),
+    connect:()=>connectSharing(true).catch(error=>sharingUI(error.message)),
+    selectUser:user=>{$('user-name').value=user==='C'?'C':'N';$('user-name').onchange();sharingUI()}
+  };
+  if(window.dispatchEvent)window.dispatchEvent(new Event('family-google-state'));
   if(message)$('sharing-status').textContent=message;
-  $('sharing-connect-main').disabled=sharingBusy;
   $('bookmark').disabled=sharingBusy;
   for(const control of $('custom-form').elements)control.disabled=sharingBusy;
   for(const button of $('bookmarks').querySelectorAll('button'))button.disabled=sharingBusy||(sharedMode&&!sharedSheet);
@@ -373,12 +380,20 @@ async function persistCandidate(candidate,next){
   }else{if(!save('bookmarks',next))throw Error('端末に保存できませんでした。');bookmarks=next;renderBookmarks()}
   sharingUI();
 }
-async function connectSharing(){
+async function connectSharing(force=false){
   if(!sharingConfig)throw Error('先に共有設定を保存してください。');
   const sheet=new NamingSheet(sharingConfig.clientId,sharingConfig.spreadsheetId);
-  await sharingTask(async()=>{await sheet.authorize();const [rows,characters]=await Promise.all([sheet.load(),sheet.loadCharacters()]);sharedSheet=sheet;sharedMode=true;bookmarks=rows;sharedCharacters=characters;save(sharedCacheKey()+'-characters',characters);cacheSharedCandidates();refreshCharacterViews()});
+  await sharingTask(async()=>{await sheet.authorize({force});const [rows,characters]=await Promise.all([sheet.load(),sheet.loadCharacters()]);sharedSheet=sheet;sharedMode=true;bookmarks=rows;sharedCharacters=characters;save(sharedCacheKey()+'-characters',characters);cacheSharedCandidates();refreshCharacterViews()});
 }
-$('sharing-connect-main').onclick=async()=>{try{await connectSharing()}catch(e){sharingUI(e.message)}};
+$('naming-inline-connect').onclick=()=>connectSharing(true).catch(error=>sharingUI(error.message));
 sharingUI();
 
 $('export-names-pdf').onclick=()=>{if(bookmarks.length){renderSavedGokaku();window.print()}};
+
+// Reuse the current tab's Google session without opening a login popup.
+if(sharingConfig){
+  const session=new NamingSheet(sharingConfig.clientId,sharingConfig.spreadsheetId);
+  if(session.token&&Date.now()<session.expires)connectSharing().catch(error=>sharingUI(error.message));
+}
+
+setInterval(()=>{if(sharedSheet&&Date.now()>=sharedSheet.expires)sharingUI()},30000);

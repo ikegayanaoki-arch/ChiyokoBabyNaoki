@@ -1,14 +1,42 @@
 'use strict';
 // Append-only records avoid replacing another device's entire candidate list.
 class NamingSheet {
+  static sessions=new Map();
   constructor(clientId, spreadsheetId) {
     this.clientId=clientId;this.id=spreadsheetId;this.token='';this.expires=0;
+    this.restoreSession();
   }
-  authorize() {
+  sessionKey(){return 'family-google-session-v1:'+this.clientId+':'+this.id}
+  restoreSession(){
+    const key=this.sessionKey();
+    let cached=NamingSheet.sessions.get(key);
+    try{cached=JSON.parse(window.sessionStorage.getItem(key)||'null')||cached}catch{}
+    if(cached&&typeof cached.token==='string'&&cached.token&&Number.isFinite(cached.expires)&&cached.expires>Date.now()){
+      this.token=cached.token;this.expires=cached.expires;return true;
+    }
+    if(cached){NamingSheet.sessions.delete(key);try{window.sessionStorage.removeItem(key)}catch{}}
+    this.token='';this.expires=0;return false;
+  }
+  rememberSession(){
+    const cached={token:this.token,expires:this.expires};
+    NamingSheet.sessions.set(this.sessionKey(),cached);
+    try{window.sessionStorage.setItem(this.sessionKey(),JSON.stringify(cached))}catch{}
+  }
+  clearSession(){
+    const key=this.sessionKey(),invalidToken=this.token;
+    if(NamingSheet.sessions.get(key)?.token===invalidToken)NamingSheet.sessions.delete(key);
+    try{
+      const cached=JSON.parse(window.sessionStorage.getItem(key)||'null');
+      if(cached?.token===invalidToken)window.sessionStorage.removeItem(key);
+    }catch{}
+    this.token='';this.expires=0;
+  }
+  authorize({force=false}={}) {
+    if(!force&&this.restoreSession())return Promise.resolve();
     return new Promise((resolve,reject)=>{
       if(!window.google?.accounts?.oauth2)return reject(Error('Googleの接続機能を読み込めません。通信を確認して再度お試しください。'));
       const client=google.accounts.oauth2.initTokenClient({client_id:this.clientId,scope:'https://www.googleapis.com/auth/spreadsheets',
-        callback:r=>{if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/spreadsheets'))return reject(Error('スプレッドシートへのアクセスを許可してください。'));this.token=r.access_token;this.expires=Date.now()+Number(r.expires_in)*1000-30000;resolve()},
+        callback:r=>{if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/spreadsheets'))return reject(Error('スプレッドシートへのアクセスを許可してください。'));this.token=r.access_token;this.expires=Date.now()+Number(r.expires_in)*1000-30000;this.rememberSession();resolve()},
         error_callback:()=>reject(Error('Googleへの接続を完了できませんでした。もう一度接続してください。'))});
       client.requestAccessToken({prompt:'select_account'});
     });
@@ -18,7 +46,7 @@ class NamingSheet {
     let response;
     try {response=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${this.id}/values/${encodeURIComponent(range)}${method==='POST'?':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS':''}`,{method,headers:{Authorization:'Bearer '+this.token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})})}catch{throw Error('通信できませんでした。更新して保存結果を確認してください。')}
     if(!response.ok){
-      if(response.status===401){this.token='';throw Error('Googleに再接続してください。')}
+      if(response.status===401){this.clearSession();throw Error('Googleに再接続してください。')}
       let detail='';try{detail=(await response.json()).error?.message||''}catch{}
       const hint=response.status===403?'シートの編集権限とGoogle Sheets APIの有効化を確認してください。':response.status===404?'スプレッドシートIDを確認してください。':`シートのタブ名「${range.startsWith("'AddedCharacters'")?'AddedCharacters':'nameList'}」を確認してください。`;
       throw Error(`Google Sheets エラー ${response.status}：${hint}${detail?' 詳細：'+detail:''}`);

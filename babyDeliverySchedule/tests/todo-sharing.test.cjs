@@ -32,7 +32,7 @@ function server(initial = [header]) {
   };
 }
 
-function device(remote, store = new Map(), user = 'N') {
+function device(remote, store = new Map(), user = 'N', sessionStore = null) {
   const nodes = new Map(), timers = new Map();
   let timerId = 0;
   const node = id => {
@@ -65,10 +65,20 @@ function device(remote, store = new Map(), user = 'N') {
     addEventListener() {}
   });
   context.window = context;
+  if (sessionStore) {
+    context.sessionStorage = {
+      getItem: key => sessionStore.get(key) ?? null,
+      setItem: (key, value) => sessionStore.set(key, value),
+      removeItem: key => sessionStore.delete(key)
+    };
+    context.location = {protocol: 'https:'};
+    delete context.NamingSheet;
+    vm.runInContext(fs.readFileSync(path.resolve(root, '../babyName/sheets.js'), 'utf8'), context);
+  }
   vm.runInContext(sheetSource + '\nglobalThis.Sheet = DeliveryTodoSheet;', context);
   vm.runInContext(sharingSource, context);
   return {context, Sheet: context.Sheet, api: context.deliveryTodoSharing, node, host, store,
-    connect: () => node('todoConnect').click(),
+    connect: () => context.familyGoogleConnection.connect(),
     refresh: () => context.deliveryTodoSharing.refresh(),
     save: () => context.deliveryTodoSharing.savePending().catch(() => {}),
     cached: () => JSON.parse([...store.values()][0])};
@@ -194,4 +204,17 @@ test('automatic refresh waits while a todo field is being edited', async () => {
   a.context.document.activeElement = null;
   await a.refresh();
   assert.equal(remote.calls.length, before+1);
+});
+
+
+test('delivery auto-connects on the published origin using the Baby name tab session', async () => {
+  const sessions = new Map([['family-google-session-v1:test.apps.googleusercontent.com:same-shared-spreadsheet',
+    JSON.stringify({token:'test-token',expires:Date.now()+3600000})]]);
+  const remote = seededServer();
+  const a = device(remote, new Map(), 'N', sessions);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(a.context.familyGoogleConnection.connected, true);
+  assert.equal(a.node('todoConnectionRequired').hidden, true);
+  assert.equal(a.host.current.todos[0].title, '準備');
+  assert.ok(remote.calls.every(call=>call.method==='GET'));
 });

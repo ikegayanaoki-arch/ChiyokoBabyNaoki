@@ -6,6 +6,13 @@
 class DeliveryTodoSheet extends NamingSheet {
   static header = ['operationId', 'entity', 'id', 'field', 'value', 'updatedAt', 'version'];
 
+  authorize(options) {
+    if (window.location?.protocol === 'file:') {
+      return Promise.reject(Error('ファイルを直接開くとGoogleに接続できません。python3 dev.pyで起動し、http://localhost:8000/babyDeliverySchedule/ を開いてください。'));
+    }
+    return super.authorize(options);
+  }
+
   async api(method = 'GET', body) {
     if (!this.token || Date.now() >= this.expires) throw Error('Googleに接続してください。未送信の変更はこの端末に残っています。');
     const range = encodeURIComponent("'Todo'!A:G");
@@ -25,7 +32,7 @@ class DeliveryTodoSheet extends NamingSheet {
     } finally { clearTimeout(timeout); }
     if (!response.ok) {
       if (response.status === 401) {
-        this.token = '';
+        this.clearSession();
         throw Error('Googleの接続期限が切れました。再接続すると未送信の変更も保存します。');
       }
       if (response.status === 403) throw Error('このGoogleアカウントに共有スプレッドシートの編集権限があるか確認してください。');
