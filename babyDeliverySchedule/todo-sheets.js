@@ -21,7 +21,7 @@ class DeliveryTodoSheet extends NamingSheet {
         ...(body ? {body: JSON.stringify(body)} : {})
       });
     } catch {
-      throw Error('通信できませんでした。未送信の変更は保持しています。「未送信を保存」で再送できます。');
+      throw Error('通信できませんでした。未送信の変更は保持しています。接続後に自動で再送します。');
     } finally { clearTimeout(timeout); }
     if (!response.ok) {
       if (response.status === 401) {
@@ -65,11 +65,12 @@ class DeliveryTodoSheet extends NamingSheet {
     let freeMemo = '', hasMemo = false;
     for (const row of rows) {
       const [operationId, entity, rawId, field, value = '', , version] = row.map(value => String(value ?? ''));
-      const validTodo = entity === 'todo' && rawId && ['title', 'status', 'note', 'deleted'].includes(field);
+      const validTodo = entity === 'todo' && rawId && ['title', 'status', 'note', 'deleted', 'createdBy'].includes(field);
       const validMemo = entity === 'memo' && rawId === 'freeMemo' && field === 'text';
       if (!operationId || version !== '1' || !(validTodo || validMemo)
         || (field === 'status' && !['未対応', '検討中', '対応中', '準備済み'].includes(value))
-        || (field === 'deleted' && !['true', 'false'].includes(value))) {
+        || (field === 'deleted' && !['true', 'false'].includes(value))
+        || (field === 'createdBy' && !['N', 'C'].includes(value))) {
         throw Error('Todoタブに形式の異なる行があります。見出しやデータを変更していないか確認してください。');
       }
       // A timeout can happen after an append succeeded. Re-sending the same
@@ -77,8 +78,9 @@ class DeliveryTodoSheet extends NamingSheet {
       if (seen.has(operationId)) continue;
       seen.add(operationId);
       if (validMemo) { freeMemo = value; hasMemo = true; continue; }
-      if (!todos.has(rawId)) todos.set(rawId, {id: rawId, title: '', status: '未対応', note: '', deleted: false});
+      if (!todos.has(rawId)) todos.set(rawId, {id: rawId, title: '', status: '未対応', note: '', createdBy: '', deleted: false});
       const todo = todos.get(rawId);
+      if (field === 'createdBy' && todo.createdBy) continue;
       todo[field] = field === 'deleted' ? value === 'true' : value;
     }
     return {todos: [...todos.values()].filter(todo => !todo.deleted), freeMemo, hasMemo, ids: [...todos.keys()]};

@@ -13,7 +13,7 @@
   const spreadsheetId = config.spreadsheetId.match(/\/spreadsheets\/d\/([\w-]+)/)?.[1] || config.spreadsheetId;
   const key = 'delivery-todo-shared-v1:' + spreadsheetId;
   let sheet = null, rows = [], pending = [], shared = false, busy = false, timer = null, sending = null;
-  let cacheError = false;
+  let cacheError = false, refreshing = false, revision = 0;
   try {
     const cache = JSON.parse(localStorage.getItem(key) || 'null');
     if (cache && Array.isArray(cache.rows) && Array.isArray(cache.pending)) {
@@ -29,22 +29,20 @@
     catch { cacheError = true; }
   }
   function ui(message) {
+    get('todoConnectionStatus').textContent = busy ? '通信中…' : connected() ? 'Google接続済み' : 'Google未接続';
     get('todoConnect').disabled = busy || Boolean(sending);
     get('todoConnect').textContent = connected() ? 'Googleに再接続' : 'Googleに接続';
-    get('todoRefresh').disabled = busy || Boolean(sending) || !connected();
-    get('todoRetry').disabled = busy || Boolean(sending) || !connected() || !pending.length;
-    get('todoImport').disabled = busy || Boolean(sending) || !connected();
     host.setBusy(busy);
-    get('todoSharingMode').textContent = shared ? '夫婦で共有' : '端末内のTo-Do';
     if (message) status.textContent = message;
     else if (sending) status.textContent = '共有シートに保存中…';
     else if (pending.length) status.textContent = `未送信 ${pending.length}件${connected() ? '。保存待ちです。' : '。Googleに接続すると保存します。'}`;
-    else if (shared) status.textContent = connected() ? '共有シートに保存済み。相手の変更は「共有を更新」で取り込めます。' : '前回取得した共有内容です。Googleに接続して最新の内容を取得してください。';
-    else status.textContent = 'Googleに接続して、To-Doと自由メモを夫婦で共有できます。';
+    else if (shared) status.textContent = connected() ? '' : '前回取得した共有内容です。Googleに接続して最新の内容を取得してください。';
+    else status.textContent = '';
     if (cacheError) status.textContent += ' 端末への一時保存ができません。このページを閉じる前にGoogleへ保存してください。';
   }
   function display() { host.showShared(data()); host.setBusy(busy); }
   function queue(changes, redraw = false) {
+    revision++;
     pending.push(...changes);
     persist();
     if (redraw) display();
@@ -89,36 +87,39 @@
     await flush();
     rows = await sheet.load(); persist(); display();
   }));
-  get('todoRefresh').addEventListener('click', () => task(async () => {
-    await flush();
-    rows = await sheet.load(); persist(); display();
-  }));
-  get('todoRetry').addEventListener('click', () => {
-    return flush().catch(error => ui(error.message));
-  });
-  get('todoImport').addEventListener('click', () => task(async () => {
-    await flush();
-    rows = await sheet.load();
-    const current = data(), knownIds = new Set(current.ids), local = host.localData();
-    const additions = [];
-    for (const todo of local.todos) {
-      const id = 'legacy:' + todo.id;
-      if (knownIds.has(id)) continue;
-      knownIds.add(id);
-      for (const field of ['title', 'status', 'note']) additions.push(DeliveryTodoSheet.operation('todo', id, field, todo[field] || (field === 'status' ? '未対応' : '')));
-    }
-    if (!current.hasMemo && local.freeMemo) additions.push(DeliveryTodoSheet.operation('memo', 'freeMemo', 'text', local.freeMemo));
-    queue(additions, true);
-    await flush();
-    rows = await sheet.load(); persist(); display();
-  }));
+  function editingTodo() {
+    const active = document.activeElement;
+    return active && (active.id === 'freeMemo' || active.closest?.('#todoList'));
+  }
+  async function refreshShared() {
+    if (!connected() || busy || sending || refreshing || document.hidden || editingTodo()) return;
+    refreshing = true;
+    const currentSheet = sheet, currentRevision = revision;
+    try {
+      await flush();
+      const remote = await currentSheet.load();
+      // Never replace a draft, or a save made while this read was in flight.
+      if (sheet !== currentSheet || busy || editingTodo() || pending.length || revision !== currentRevision) return;
+      rows = remote; persist(); display(); ui();
+    } catch (error) { ui(error.message); }
+    finally { refreshing = false; }
+  }
+  setInterval(refreshShared, 30000);
+  window.addEventListener('focus', refreshShared);
+  window.addEventListener('online', refreshShared);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshShared(); });
   window.deliveryTodoSharing = {
+    refresh: refreshShared,
+    savePending: flush,
     changeTodo(id, fields) {
       queue(Object.entries(fields).map(([field, value]) => DeliveryTodoSheet.operation('todo', id, field, value)));
     },
     addTodo() {
       const id = 'todo:' + crypto.randomUUID();
-      queue(['title', 'status', 'note'].map(field => DeliveryTodoSheet.operation('todo', id, field, field === 'status' ? '未対応' : '')), true);
+      queue([
+        ...['title', 'status', 'note'].map(field => DeliveryTodoSheet.operation('todo', id, field, field === 'status' ? '未対応' : '')),
+        DeliveryTodoSheet.operation('todo', id, 'createdBy', host.currentUser())
+      ], true);
       host.focusTodo(id);
     },
     deleteTodo(id) { queue([DeliveryTodoSheet.operation('todo', id, 'deleted', 'true')], true); },

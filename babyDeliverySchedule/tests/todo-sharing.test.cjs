@@ -32,7 +32,7 @@ function server(initial = [header]) {
   };
 }
 
-function device(remote, store = new Map()) {
+function device(remote, store = new Map(), user = 'N') {
   const nodes = new Map(), timers = new Map();
   let timerId = 0;
   const node = id => {
@@ -43,6 +43,7 @@ function device(remote, store = new Map()) {
     return nodes.get(id);
   };
   const host = {
+    currentUser: () => user,
     localData: () => copy({todos: [{id: 7, title: '準備', status: '未対応', note: ''}], freeMemo: '相談'}),
     showShared(value) { this.current = copy(value); },
     setBusy(value) { this.busy = value; }, focusTodo(id) { this.focusedId = id; }
@@ -51,8 +52,9 @@ function device(remote, store = new Map()) {
     console, URL, AbortController, crypto: webcrypto,
     setTimeout: fn => { timers.set(++timerId, fn); return timerId; },
     clearTimeout: id => timers.delete(id),
+    setInterval: () => 1,
     fetch: remote.fetch.bind(remote),
-    document: {getElementById: node},
+    document: {getElementById: node, addEventListener() {}, activeElement: null},
     localStorage: {getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value)},
     NamingSheet: class {
       constructor(clientId, id) { this.clientId = clientId; this.id = id; this.token = ''; this.expires = 0; }
@@ -67,29 +69,31 @@ function device(remote, store = new Map()) {
   vm.runInContext(sharingSource, context);
   return {context, Sheet: context.Sheet, api: context.deliveryTodoSharing, node, host, store,
     connect: () => node('todoConnect').click(),
-    refresh: () => node('todoRefresh').click(),
-    import: () => node('todoImport').click(),
-    save: () => node('todoRetry').click(),
+    refresh: () => context.deliveryTodoSharing.refresh(),
+    save: () => context.deliveryTodoSharing.savePending().catch(() => {}),
     cached: () => JSON.parse([...store.values()][0])};
 }
 
-test('blank Todo sheet gets a header; import is idempotent and includes the memo', async () => {
+function seededServer() {
+  return server([header,
+    ['seed-title','todo','legacy:7','title','準備','2026-12-30','1'],
+    ['seed-status','todo','legacy:7','status','未対応','2026-12-30','1'],
+    ['seed-note','todo','legacy:7','note','','2026-12-30','1'],
+    ['seed-memo','memo','freeMemo','text','相談','2026-12-30','1']
+  ]);
+}
+
+test('blank Todo sheet gets only a header, without importing old local items', async () => {
   const remote = server([]), a = device(remote);
   await a.connect();
   assert.deepEqual(remote.values, [header]);
   assert.equal(a.host.current.todos.length, 0);
-  await a.import();
-  assert.equal(a.host.current.todos.length, 1);
-  assert.equal(a.host.current.freeMemo, '相談');
-  const count = remote.values.length;
-  await a.import();
-  assert.equal(remote.values.length, count);
-  assert.equal(a.host.localData().todos[0].id, 7);
+  assert.equal(a.host.localData().todos.length, 1);
 });
 
 test('two devices edit different fields without losing either change', async () => {
-  const remote = server(), a = device(remote), b = device(remote);
-  await a.connect(); await a.import(); await b.connect();
+  const remote = seededServer(), a = device(remote), b = device(remote);
+  await a.connect(); await b.connect();
   a.api.changeTodo('legacy:7', {title: '夫の編集'});
   b.api.changeTodo('legacy:7', {status: '準備済み', note: '妻の編集'});
   await a.save(); await b.save(); await a.refresh();
@@ -101,8 +105,8 @@ test('two devices edit different fields without losing either change', async () 
 });
 
 test('a lost append response is safely retried and does not undo a subsequent edit', async () => {
-  const remote = server(), a = device(remote), b = device(remote);
-  await a.connect(); await a.import(); await b.connect();
+  const remote = seededServer(), a = device(remote), b = device(remote);
+  await a.connect(); await b.connect();
   remote.failAfterAppend = true;
   a.api.changeTodo('legacy:7', {title: '一度目'});
   await a.save();
@@ -114,8 +118,8 @@ test('a lost append response is safely retried and does not undo a subsequent ed
 });
 
 test('offline edits survive a page reload and are sent on reconnect', async () => {
-  const remote = server(), a = device(remote);
-  await a.connect(); await a.import();
+  const remote = seededServer(), a = device(remote);
+  await a.connect();
   const offline = device(remote, a.store);
   offline.api.changeMemo('未接続で追記');
   assert.equal(offline.cached().pending.length, 1);
@@ -127,12 +131,12 @@ test('offline edits survive a page reload and are sent on reconnect', async () =
   assert.ok(![...a.store.values()].join('').includes('test-token'));
 });
 
-test('deletion is not undone by an old device editing or reimporting the same item', async () => {
-  const remote = server(), a = device(remote), b = device(remote);
-  await a.connect(); await a.import(); await b.connect();
+test('deletion is not undone by an old device editing the same item', async () => {
+  const remote = seededServer(), a = device(remote), b = device(remote);
+  await a.connect(); await b.connect();
   a.api.deleteTodo('legacy:7'); await a.save();
   b.api.changeTodo('legacy:7', {title: '古い端末から編集'}); await b.save();
-  await a.import();
+  await a.refresh();
   assert.equal(a.host.current.todos.length, 0);
   b.api.addTodo(); await b.save(); await a.refresh();
   assert.equal(a.host.current.todos.length, 1);
@@ -148,11 +152,46 @@ test('an unrelated or invalid existing header is never overwritten', async () =>
 });
 
 test('invalid statuses and schema versions fail before writing', async () => {
-  const remote = server(), a = device(remote);
+  const remote = seededServer(), a = device(remote);
   const sheet = new a.Sheet('client', 'sheet'); await sheet.authorize();
   const event = a.Sheet.operation('todo', 'id', 'status', '未知');
   await assert.rejects(sheet.append([event]), /形式/);
   event[4] = '未対応'; event[6] = '2';
   await assert.rejects(sheet.append([event]), /形式/);
   assert.equal(remote.calls.length, 0);
+});
+
+
+test('the Baby name user is saved as creator and is unchanged when the spouse edits', async () => {
+  const remote = server(), papa = device(remote, new Map(), 'N'), mama = device(remote, new Map(), 'C');
+  await papa.connect(); await mama.connect();
+  papa.api.addTodo(); const papaId = papa.host.focusedId;
+  papa.api.changeTodo(papaId, {title: 'パパが追加'}); await papa.save();
+  mama.api.addTodo(); const mamaId = mama.host.focusedId;
+  mama.api.changeTodo(mamaId, {title: 'ママが追加'}); await mama.save();
+  mama.api.changeTodo(papaId, {note: 'ママが編集'}); await mama.save();
+  await papa.refresh();
+  const rows = papa.host.current.todos;
+  assert.equal(rows.find(todo => todo.id === papaId).createdBy, 'N');
+  assert.equal(rows.find(todo => todo.id === papaId).note, 'ママが編集');
+  assert.equal(rows.find(todo => todo.id === mamaId).createdBy, 'C');
+});
+
+test('legacy rows remain readable without guessing an author', async () => {
+  const remote = seededServer(), a = device(remote);
+  await a.connect();
+  assert.equal(a.host.current.todos[0].createdBy, '');
+});
+
+
+test('automatic refresh waits while a todo field is being edited', async () => {
+  const remote = seededServer(), a = device(remote);
+  await a.connect();
+  const before = remote.calls.length;
+  a.context.document.activeElement = {id:'title', closest:()=>({})};
+  await a.refresh();
+  assert.equal(remote.calls.length, before);
+  a.context.document.activeElement = null;
+  await a.refresh();
+  assert.equal(remote.calls.length, before+1);
 });
