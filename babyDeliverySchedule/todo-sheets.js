@@ -87,7 +87,6 @@ class DeliveryTodoSheet extends NamingSheet {
       if (validMemo) { freeMemo = value; hasMemo = true; continue; }
       if (!todos.has(rawId)) todos.set(rawId, {id: rawId, title: '', status: '未対応', note: '', createdBy: '', deleted: false});
       const todo = todos.get(rawId);
-      if (field === 'createdBy' && todo.createdBy) continue;
       todo[field] = field === 'deleted' ? value === 'true' : value;
     }
     return {todos: [...todos.values()].filter(todo => !todo.deleted), freeMemo, hasMemo, ids: [...todos.keys()]};

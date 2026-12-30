@@ -218,3 +218,15 @@ test('delivery auto-connects on the published origin using the Baby name tab ses
   assert.equal(a.host.current.todos[0].title, '準備');
   assert.ok(remote.calls.every(call=>call.method==='GET'));
 });
+
+test('explicit creator changes sync across devices without changing other fields', async () => {
+  const remote = server(), papa = device(remote, new Map(), 'N'), mama = device(remote, new Map(), 'C');
+  await papa.connect(); await mama.connect();
+  papa.api.addTodo(); const id = papa.host.focusedId;
+  papa.api.changeTodo(id, {title: '持ち物'}); await papa.save();
+  mama.api.changeTodo(id, {createdBy: 'C'}); await mama.save(); await papa.refresh();
+  assert.equal(papa.host.current.todos.find(todo => todo.id === id).createdBy, 'C');
+  assert.equal(papa.host.current.todos.find(todo => todo.id === id).title, '持ち物');
+  papa.api.changeTodo(id, {createdBy: 'N'}); await papa.save(); await mama.refresh();
+  assert.equal(mama.host.current.todos.find(todo => todo.id === id).createdBy, 'N');
+});
