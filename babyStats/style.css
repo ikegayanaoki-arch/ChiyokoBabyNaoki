@@ -1,0 +1,36 @@
+/* Statistics reports share the family site's palette and page layout. */
+:root{--background:#f2f5f3;--foreground:#1e3337;--card:#fff;--popover:#fff;--popover-foreground:#1e3337;--muted-foreground:#617377;--border:#dce5e3;--viz-series-1:#28678d;--viz-series-2:#a84d70;--font-size-base:15px}
+*{box-sizing:border-box}
+main{max-width:1120px;margin:auto;padding:12px 20px 40px;min-width:0}
+h2{font-size:20px;line-height:1.5;margin:0 0 12px}
+h3{font-size:17px;margin:0}
+p{margin:10px 0}
+.stats-page .page-title{margin:0 0 20px}
+.stats-page .page-title :is(p,.meta){color:#dbede7;font-size:13px}
+.stats-nav{margin:0 0 12px;font-size:13px}
+section,.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;margin:18px 0;min-width:0}
+section>h2{border-bottom:2px solid #c9ded6;padding-bottom:10px}
+.meta,.note,.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.cards .card{margin:0;display:flex;flex-direction:column;align-items:flex-start}
+.cards .card>p{color:var(--muted);font-size:14px;flex:1}
+.cards .card> a:last-child{display:inline-block;padding:7px 12px;border:1px solid #c9ded6;border-radius:7px;background:#eef4f1;color:#285851;font-size:13px;text-decoration:none}
+.cards h2 a{color:var(--ink);text-decoration:none}
+.cards a:hover{text-decoration:underline}
+.badge{font-size:11px;letter-spacing:.08em;color:var(--green);font-weight:700;margin-bottom:10px}
+.plot,.table,.table-wrap{overflow:auto;max-width:100%}
+.table{max-height:550px}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:inherit;fill:#526576;font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
+table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{padding:7px 12px;border-bottom:1px solid var(--line);text-align:right}
+th{position:sticky;top:0;background:#eaf1ee;color:#365553}
+td:first-child,th:first-child{text-align:left}
+summary{cursor:pointer;font-weight:600}
+.equation{font-family:Georgia,"Times New Roman",serif;font-size:19px;padding:10px 12px;margin:8px 0;border-left:3px solid var(--green);overflow-x:auto;white-space:nowrap}
+ul{padding-left:22px}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:14px;font-size:13px}
+@media(max-width:600px){main{padding:12px 12px 24px}section,.card{padding:16px;margin:12px 0}.cards{gap:12px}h2{font-size:18px}.stats-page .page-title{margin-bottom:14px}td,th{padding:6px 8px}}
+@media print{family-header,.stats-nav{display:none}body.family-page{background:white;color:black}main{max-width:none;padding:0}.stats-page .page-title{background:white;color:black;border:1px solid #bbb}.stats-page .page-title :is(h1,p,.meta,.page-subtitle){color:black}section{break-inside:avoid}.table{max-height:none}svg{min-width:0}}

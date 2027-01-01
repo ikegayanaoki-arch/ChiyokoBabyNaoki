@@ -12,6 +12,7 @@
     ['babyName/index.html', '名づけ'],
     ['babyDeliverySchedule/index.html', '出産準備'],
     ['salary/parental_leave_payments.html', '給与'],
+    ['babyStats/index.html', '出生統計'],
     ['calendar/index.html', 'カレンダー'],
   ];
   const japanDate = new Intl.DateTimeFormat('en-US', {
