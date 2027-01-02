@@ -129,12 +129,16 @@ function selectedCertificate(){return bookmarks.find(candidate=>certificateKey(c
 function updateCertificateSelection(){
   const selected = selectedCertificate();
   if (!selected) selectedCertificateKey = null;
-  $('open-certificates').disabled = !selected;
-  $('certificate-selection-count').textContent = selected ? `${selected.surname} ${selected.name}を選択中` : '名前を1つ選択してください';
+  $('certificate-selection-count').hidden = true;
+  $('certificate-selection-count').textContent = '';
 }
 $('open-certificates').onclick=()=>{
   const selected=selectedCertificate();
-  if(!selected)return;
+  if(!selected){
+    $('certificate-selection-count').textContent = '名前を選択してください';
+    $('certificate-selection-count').hidden = false;
+    return;
+  }
   const candidate={surname:selected.surname,name:selected.name,reading:candidateReadings(selected).join('・'),message:selected.notes||''};
   const url=new URL('certificate.html?v=20270102-15',document.baseURI);
   url.hash=encodeURIComponent(JSON.stringify(candidate));
