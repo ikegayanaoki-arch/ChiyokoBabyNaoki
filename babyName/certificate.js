@@ -24,7 +24,8 @@ for (const [index, candidate] of candidates.entries()) {
   const nameNode = frame.querySelector('#certificate-name');
   nameNode.textContent = candidate.name;
   nameNode.style.setProperty('--name-scale', Math.max(1, [...candidate.name].length / 2));
-  frame.querySelector('#certificate-reading').textContent = typeof candidate.reading === 'string' ? candidate.reading : '';
+  const kanaReading = typeof candidate.reading === 'string' ? candidate.reading.normalize('NFKC').replace(/[ァ-ヶ]/g, character => String.fromCharCode(character.charCodeAt(0) - 0x60)) : '';
+  frame.querySelector('#certificate-reading').textContent = kanaReading;
   const message = frame.querySelector('#certificate-message');
   message.textContent = typeof candidate.message === 'string' ? candidate.message : '';
   message.hidden = !message.textContent;

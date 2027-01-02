@@ -15,3 +15,5 @@
 main{min-height:100vh}.editor{display:flex;flex-direction:column}.export-actions{margin-top:auto;padding-top:28px}.export-actions button{width:100%}.export-actions .hint{margin:12px 0 0}
 
 #pdf-status a{display:block;color:#42663d;text-decoration:underline;padding:8px 0;font-size:14px}
+
+.reading{font-family:"Yuji Boku","Yu Mincho",serif;font-weight:400}
