@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>命名証書｜名づけの手帖</title>
+<link rel="stylesheet" href="certificate.css?v=20270102-15"><script src="fonts/certificate-fonts.js?v=20270102-15" defer></script><script src="vendor/modern-screenshot-4.6.6.js" defer></script><script src="vendor/jspdf-3.0.4.umd.min.js" defer></script><script src="certificate.js?v=20270102-15" defer></script>
+</head>
+<body>
+
+<main>
+<aside class="editor">
+<p class="eyebrow">NAMING CERTIFICATE</p>
+<p class="selection-heading">選択した名前</p><div id="selected-names"></div>
+<p id="selection-status" class="hint">名前と読みは前のページで選択した内容です。</p>
+<form id="birth-form">
+<label>生年月日<input name="birthday" type="text" inputmode="numeric" maxlength="10" placeholder="例：20270102" aria-describedby="birth-input-status"></label>
+<label>出生時刻<input name="time" type="text" inputmode="numeric" maxlength="5" placeholder="例：0930" aria-describedby="birth-input-status"></label>
+<div class="field-pair"><label>体重（g）<input name="weight" type="number" min="1" max="10000" step="1" placeholder="例：2716"></label><label>身長（cm）<input name="height" type="number" min="1" max="100" step="0.1" placeholder="例：48"></label></div>
+<label class="toggle"><input name="flowers" type="checkbox" checked>草花の飾りを表示</label>
+</form>
+<p id="birth-input-status" class="hint" role="status" hidden></p>
+<p id="font-status" class="hint" role="status">筆文字を読み込んでいます…</p>
+<div class="export-actions"><button type="button" id="print" disabled>A4 PDFで保存</button><p id="pdf-status" class="hint" role="status" hidden></p></div>
+</aside>
+<section id="certificates" class="preview" aria-label="命名証書プレビュー">
+<div class="frame"><article class="certificate" aria-label="命名証書">
+<p class="certificate-title">命 名</p><div class="name-area"><h2 id="certificate-name"></h2></div>
+<p id="certificate-reading" class="reading"></p>
+<div class="birth-details"><p id="certificate-birth"></p><p id="certificate-size"></p></div>
+<p id="certificate-message" class="message" hidden></p>
+<svg class="botanical" viewBox="0 0 180 440" fill="none" aria-hidden="true">
+<g stroke="#8b8866" stroke-width="2"><path d="M52 430Q105 251 107 40M47 430Q77 230 35 95M58 430Q100 277 157 113M50 430Q105 280 144 202M55 430Q90 280 73 142"/>
+<path d="M100 170Q65 159 67 129Q98 134 100 170ZM103 140Q128 119 131 93Q104 98 103 140ZM106 100Q85 85 90 62Q111 73 106 100ZM83 270Q46 253 50 221Q79 230 83 270ZM95 231Q131 216 132 188Q101 195 95 231ZM66 307Q30 291 31 260Q64 272 66 307ZM125 208Q146 177 167 181Q160 205 125 208ZM73 214Q43 204 40 178Q67 181 73 214Z" fill="#a6a285"/>
+<path d="M45 190Q16 174 21 152Q42 159 45 190ZM143 148Q143 119 163 102Q171 131 143 148ZM69 172Q86 153 83 132Q61 145 69 172Z" fill="#b6af8e"/>
+</g>
+<g fill="#c9b78a"><ellipse cx="108" cy="39" rx="5" ry="12" transform="rotate(12 108 39)"/><ellipse cx="35" cy="91" rx="5" ry="12" transform="rotate(-20 35 91)"/><ellipse cx="155" cy="109" rx="5" ry="12" transform="rotate(25 155 109)"/><circle cx="86" cy="186" r="5"/><circle cx="95" cy="177" r="5"/><circle cx="92" cy="193" r="5"/></g>
+<g fill="#b095a4"><circle cx="143" cy="227" r="8"/><circle cx="153" cy="218" r="7"/><circle cx="147" cy="205" r="6"/><circle cx="139" cy="216" r="7"/></g>
+<g transform="translate(115 269)"><g fill="#e4d8b8"><ellipse rx="9" ry="25"/><ellipse rx="9" ry="25" transform="rotate(30)"/><ellipse rx="9" ry="25" transform="rotate(60)"/><ellipse rx="9" ry="25" transform="rotate(90)"/><ellipse rx="9" ry="25" transform="rotate(120)"/><ellipse rx="9" ry="25" transform="rotate(150)"/></g><circle r="10" fill="#a79563"/></g>
+<path d="M55 358Q18 344 26 365Q36 381 61 359Q92 343 87 363Q83 382 55 358L41 401M57 362L74 394" stroke="#bca279" stroke-width="3"/>
+</svg>
+</article></div>
+<p class="preview-caption">名前に込めた、たくさんの願い。</p>
+</section>
+</main>
+</body></html>

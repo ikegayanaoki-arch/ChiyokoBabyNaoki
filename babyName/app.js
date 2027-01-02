@@ -123,6 +123,24 @@ function renderBookmarks(){
     const buttons=element('div',undefined,'actions');buttons.append(open,edit,remove);info.append(editor);row.append(info,buttons);root.append(row);
   });
 }
+let selectedCertificateKey = null;
+const certificateKey = candidate => candidate.id || JSON.stringify([candidate.surname,candidate.name,candidate.reading,candidate.proposedBy]);
+function selectedCertificate(){return bookmarks.find(candidate=>certificateKey(candidate)===selectedCertificateKey)}
+function updateCertificateSelection(){
+  const selected = selectedCertificate();
+  if (!selected) selectedCertificateKey = null;
+  $('open-certificates').disabled = !selected;
+  $('certificate-selection-count').textContent = selected ? `${selected.surname} ${selected.name}を選択中` : '名前を1つ選択してください';
+}
+$('open-certificates').onclick=()=>{
+  const selected=selectedCertificate();
+  if(!selected)return;
+  const candidate={surname:selected.surname,name:selected.name,reading:candidateReadings(selected).join('・'),message:selected.notes||''};
+  const url=new URL('certificate.html?v=20270102-15',document.baseURI);
+  url.hash=encodeURIComponent(JSON.stringify(candidate));
+  // Open synchronously in the click handler so Safari retains the user gesture.
+  window.open(url.href,'_blank','popup=yes,width=1180,height=900,scrollbars=yes,resizable=yes,noopener');
+};
 let savedGokakuSort={key:null,direction:1};
 function savedGokakuRows(){
   const dict=dictionary();
@@ -141,6 +159,7 @@ function savedGokakuRows(){
   });
 }
 function renderSavedGokaku(){
+  updateCertificateSelection();
   $('export-names-pdf').disabled=bookmarks.length===0;
   const root=$('saved-gokaku');root.replaceChildren();
   if(!bookmarks.length)return;
@@ -164,6 +183,11 @@ function renderSavedGokaku(){
   for(const {candidate,missing,values} of savedGokakuRows()){
     const row=element('tr'),name=element('th');name.scope='row';
     row.dataset.user=candidate.proposedBy;
+    const selectionLabel=element('label',undefined,'certificate-select');
+    const selection=element('input');selection.type='radio';selection.name='certificate-candidate';selection.checked=selectedCertificateKey===certificateKey(candidate);
+    selection.setAttribute('aria-label',candidate.surname+' '+candidate.name+'の命名証書を選択');
+    selection.onchange=()=>{if(selection.checked)selectedCertificateKey=certificateKey(candidate);updateCertificateSelection()};
+    selectionLabel.append(selection,element('span','命名証書'));name.append(selectionLabel);
     name.append(element('strong',candidate.surname+' '+candidate.name),element('small',[candidate.surnameReading,candidateReadings(candidate).join('・')].filter(Boolean).join(' ')));
     const proposer=element('td'),badge=element('span',userLabel(candidate.proposedBy),'proposer-badge');
     if(['N','C'].includes(candidate.proposedBy))badge.dataset.user=candidate.proposedBy;
